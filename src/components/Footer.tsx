@@ -2,6 +2,7 @@ import { MapPin, Phone, Mail, Clock, Tractor, Award, Shield } from 'lucide-react
 import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Lock } from 'lucide-react';
+import { siteConfig, getPhoneHref } from '@/config/site';
 
 const Footer = () => {
   return (
@@ -48,23 +49,31 @@ const Footer = () => {
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-agri-red mt-1 flex-shrink-0" />
                 <div>
-                  <div className="font-semibold">Bernsestraat 13</div>
-                  <div className="text-gray-300">5253 AB Herpt</div>
-                  <div className="text-gray-300">Nederland</div>
+                  <div className="font-semibold">{siteConfig.address.street}</div>
+                  <div className="text-gray-300">{siteConfig.address.postalCode} {siteConfig.address.city}</div>
+                  <div className="text-gray-300">{siteConfig.address.country}</div>
                 </div>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-agri-red" />
                 <div>
                   <div className="font-semibold">Telefoon</div>
-                  <div className="text-gray-300 text-sm">Nummer beschikbaar via contact</div>
+                  {siteConfig.contact.phone ? (
+                    <a href={getPhoneHref(siteConfig.contact.phone)} className="text-gray-300 text-sm hover:text-white">
+                      {siteConfig.contact.phone}
+                    </a>
+                  ) : (
+                    <div className="text-gray-300 text-sm">{siteConfig.contact.phoneDisplay}</div>
+                  )}
                 </div>
               </div>
               <div className="flex items-center space-x-3">
                 <Mail className="h-5 w-5 text-agri-red" />
                 <div>
                   <div className="font-semibold">Email</div>
-                  <div className="text-gray-300 text-sm">info@vofvanbladel.nl</div>
+                  <a href={`mailto:${siteConfig.contact.email}`} className="text-gray-300 text-sm hover:text-white">
+                    {siteConfig.contact.email}
+                  </a>
                 </div>
               </div>
             </div>
@@ -94,6 +103,9 @@ const Footer = () => {
               <Link to="/merken" className="block text-gray-300 hover:text-white transition-colors duration-200">
                 → Erkende merken
               </Link>
+              <Link to="/webshop" className="block text-gray-300 hover:text-white transition-colors duration-200">
+                → Webshop / assortiment
+              </Link>
               <Link to="/contact" className="block text-gray-300 hover:text-white transition-colors duration-200">
                 → Contact opnemen
               </Link>
@@ -105,11 +117,14 @@ const Footer = () => {
           <div className="flex flex-col lg:flex-row justify-between items-center space-y-4 lg:space-y-0">
             <div className="text-center lg:text-left">
               <p className="text-gray-300">
-                © 2024 VOF van Bladel. Alle rechten voorbehouden.
+                © {new Date().getFullYear()} {siteConfig.name}. Alle rechten voorbehouden.
               </p>
+              <Link to="/privacybeleid" className="text-gray-400 hover:text-white text-sm underline">
+                Privacybeleid
+              </Link>
             </div>
             <div className="flex flex-wrap justify-center lg:justify-end gap-4 text-sm text-gray-300">
-              <span className="bg-agri-red px-3 py-1 rounded-full text-white font-semibold">Sinds 1983</span>
+              <span className="bg-agri-red px-3 py-1 rounded-full text-white font-semibold">Sinds {siteConfig.since}</span>
               <span>Erkend dealer</span>
               <span>APK-keuringen</span>
               <span>24/7 service</span>

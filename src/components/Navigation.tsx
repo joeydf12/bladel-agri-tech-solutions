@@ -11,6 +11,7 @@ const Navigation = () => {
     { name: 'Diensten', href: '/diensten' },
     { name: 'Merken', href: '/merken' },
     { name: 'Tractoren te koop', href: '/tractoren-te-koop' },
+    { name: 'Webshop', href: '/webshop' },
     { name: 'Contact', href: '/contact' },
   ];
 
@@ -53,6 +54,8 @@ const Navigation = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? 'Menu sluiten' : 'Menu openen'}
+              aria-expanded={isOpen}
               className="p-3 rounded-lg text-agri-green hover:text-agri-red hover:bg-gray-50 transition-colors duration-200"
             >
               {isOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}

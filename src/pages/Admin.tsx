@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
-import { Edit, Trash2, Plus, Check, X } from 'lucide-react';
+import { Edit, Trash2, Plus, Tractor as TractorIcon, Package } from 'lucide-react';
+import ImageUploadField from '@/components/ImageUploadField';
 
 interface Tractor {
     id: string;
@@ -27,18 +29,66 @@ interface Tractor {
     is_sold: boolean;
 }
 
+interface Product {
+    id: string;
+    name: string;
+    category: string;
+    description: string | null;
+    price: number | null;
+    price_on_request: boolean;
+    image_url: string | null;
+    is_available: boolean;
+    is_featured: boolean;
+}
+
+const emptyTractor = (): Tractor => ({
+    id: '',
+    title: '',
+    brand: '',
+    model: '',
+    year: new Date().getFullYear(),
+    hours: 0,
+    price: 0,
+    location: 'Herpt',
+    description: '',
+    image_url: '',
+    marktplaats_url: '',
+    is_featured: false,
+    is_available: true,
+    is_sold: false,
+});
+
+const emptyProduct = (): Product => ({
+    id: '',
+    name: '',
+    category: '',
+    description: '',
+    price: null,
+    price_on_request: false,
+    image_url: '',
+    is_available: true,
+    is_featured: false,
+});
+
 const Admin = () => {
-    const [tractors, setTractors] = useState<Tractor[]>([]);
-    const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [editingTractor, setEditingTractor] = useState<Tractor | null>(null);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const { toast } = useToast();
     const navigate = useNavigate();
 
-    // Check authentication on mount
+    // Tractoren
+    const [tractors, setTractors] = useState<Tractor[]>([]);
+    const [loadingTractors, setLoadingTractors] = useState(true);
+    const [editingTractor, setEditingTractor] = useState<Tractor | null>(null);
+    const [isTractorDialogOpen, setIsTractorDialogOpen] = useState(false);
+
+    // Producten (webshop)
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loadingProducts, setLoadingProducts] = useState(true);
+    const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+    const [isProductDialogOpen, setIsProductDialogOpen] = useState(false);
+
     useEffect(() => {
         checkAuth();
     }, []);
@@ -48,25 +98,22 @@ const Admin = () => {
         setIsAuthenticated(!!session);
         if (!session) {
             navigate('/admin');
+        } else {
+            fetchTractors();
+            fetchProducts();
         }
     };
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        const { error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
 
         if (error) {
-            toast({
-                title: "Login mislukt",
-                description: error.message,
-                variant: "destructive",
-            });
+            toast({ title: 'Login mislukt', description: error.message, variant: 'destructive' });
         } else {
             setIsAuthenticated(true);
             fetchTractors();
+            fetchProducts();
         }
     };
 
@@ -75,6 +122,8 @@ const Admin = () => {
         setIsAuthenticated(false);
         navigate('/admin');
     };
+
+    // ---------- Tractoren ----------
 
     const fetchTractors = async () => {
         try {
@@ -87,132 +136,127 @@ const Admin = () => {
             setTractors(data || []);
         } catch (error) {
             console.error('Error fetching tractors:', error);
-            toast({
-                title: "Fout bij ophalen tractoren",
-                description: "Er is een fout opgetreden bij het ophalen van de tractoren.",
-                variant: "destructive",
-            });
+            toast({ title: 'Fout bij ophalen tractoren', variant: 'destructive' });
         } finally {
-            setLoading(false);
+            setLoadingTractors(false);
         }
     };
 
-    const handleEdit = (tractor: Tractor) => {
-        setEditingTractor(tractor);
-        setIsDialogOpen(true);
-    };
-
-    const handleDelete = async (id: string) => {
-        if (window.confirm('Weet je zeker dat je deze tractor wilt verwijderen?')) {
-            try {
-                const { error } = await supabase
-                    .from('tractors')
-                    .delete()
-                    .eq('id', id);
-
-                if (error) throw error;
-
-                setTractors(tractors.filter(t => t.id !== id));
-                toast({
-                    title: "Tractor verwijderd",
-                    description: "De tractor is succesvol verwijderd.",
-                });
-            } catch (error) {
-                console.error('Error deleting tractor:', error);
-                toast({
-                    title: "Fout bij verwijderen",
-                    description: "Er is een fout opgetreden bij het verwijderen van de tractor.",
-                    variant: "destructive",
-                });
-            }
+    const handleDeleteTractor = async (id: string) => {
+        if (!window.confirm('Weet je zeker dat je deze tractor wilt verwijderen?')) return;
+        try {
+            const { error } = await supabase.from('tractors').delete().eq('id', id);
+            if (error) throw error;
+            setTractors(tractors.filter((t) => t.id !== id));
+            toast({ title: 'Tractor verwijderd' });
+        } catch (error) {
+            console.error('Error deleting tractor:', error);
+            toast({ title: 'Fout bij verwijderen', variant: 'destructive' });
         }
     };
 
-    const handleSave = async (e: React.FormEvent) => {
+    const handleSaveTractor = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!editingTractor) return;
+
+        const payload = {
+            title: editingTractor.title,
+            brand: editingTractor.brand,
+            model: editingTractor.model,
+            year: editingTractor.year,
+            hours: editingTractor.hours,
+            price: editingTractor.price,
+            location: editingTractor.location,
+            description: editingTractor.description,
+            image_url: editingTractor.image_url,
+            marktplaats_url: editingTractor.marktplaats_url,
+            is_featured: editingTractor.is_featured,
+            is_available: editingTractor.is_available,
+            is_sold: editingTractor.is_sold,
+        };
 
         try {
-            const { error } = await supabase
-                .from('tractors')
-                .update({
-                    title: editingTractor.title,
-                    brand: editingTractor.brand,
-                    model: editingTractor.model,
-                    year: editingTractor.year,
-                    hours: editingTractor.hours,
-                    price: editingTractor.price,
-                    location: editingTractor.location,
-                    description: editingTractor.description,
-                    image_url: editingTractor.image_url,
-                    marktplaats_url: editingTractor.marktplaats_url,
-                    is_featured: editingTractor.is_featured,
-                    is_available: editingTractor.is_available,
-                    is_sold: editingTractor.is_sold,
-                })
-                .eq('id', editingTractor.id);
-
-            if (error) throw error;
-
-            setTractors(tractors.map(t =>
-                t.id === editingTractor.id ? editingTractor : t
-            ));
-
-            setIsDialogOpen(false);
-            toast({
-                title: "Tractor bijgewerkt",
-                description: "De tractor is succesvol bijgewerkt.",
-            });
+            if (editingTractor.id) {
+                const { error } = await supabase.from('tractors').update(payload).eq('id', editingTractor.id);
+                if (error) throw error;
+                setTractors(tractors.map((t) => (t.id === editingTractor.id ? editingTractor : t)));
+                toast({ title: 'Tractor bijgewerkt' });
+            } else {
+                const { data, error } = await supabase.from('tractors').insert([payload]).select().single();
+                if (error) throw error;
+                setTractors([data, ...tractors]);
+                toast({ title: 'Tractor toegevoegd' });
+            }
+            setIsTractorDialogOpen(false);
         } catch (error) {
-            console.error('Error updating tractor:', error);
-            toast({
-                title: "Fout bij bijwerken",
-                description: "Er is een fout opgetreden bij het bijwerken van de tractor.",
-                variant: "destructive",
-            });
+            console.error('Error saving tractor:', error);
+            toast({ title: 'Fout bij opslaan', variant: 'destructive' });
         }
     };
 
-    const handleCreate = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!editingTractor) return;
+    // ---------- Producten (webshop) ----------
 
+    const fetchProducts = async () => {
         try {
             const { data, error } = await supabase
-                .from('tractors')
-                .insert([{
-                    title: editingTractor.title,
-                    brand: editingTractor.brand,
-                    model: editingTractor.model,
-                    year: editingTractor.year,
-                    hours: editingTractor.hours,
-                    price: editingTractor.price,
-                    location: editingTractor.location,
-                    description: editingTractor.description,
-                    image_url: editingTractor.image_url,
-                    marktplaats_url: editingTractor.marktplaats_url,
-                    is_featured: editingTractor.is_featured,
-                    is_available: editingTractor.is_available,
-                    is_sold: editingTractor.is_sold,
-                }])
-                .select()
-                .single();
+                .from('products')
+                .select('*')
+                .order('created_at', { ascending: false });
 
             if (error) throw error;
-
-            setTractors([...tractors, data]);
-            setIsDialogOpen(false);
-            toast({
-                title: "Tractor toegevoegd",
-                description: "De tractor is succesvol toegevoegd.",
-            });
+            setProducts(data || []);
         } catch (error) {
-            console.error('Error creating tractor:', error);
-            toast({
-                title: "Fout bij toevoegen",
-                description: "Er is een fout opgetreden bij het toevoegen van de tractor.",
-                variant: "destructive",
-            });
+            console.error('Error fetching products:', error);
+            toast({ title: 'Fout bij ophalen producten', variant: 'destructive' });
+        } finally {
+            setLoadingProducts(false);
+        }
+    };
+
+    const handleDeleteProduct = async (id: string) => {
+        if (!window.confirm('Weet je zeker dat je dit product wilt verwijderen?')) return;
+        try {
+            const { error } = await supabase.from('products').delete().eq('id', id);
+            if (error) throw error;
+            setProducts(products.filter((p) => p.id !== id));
+            toast({ title: 'Product verwijderd' });
+        } catch (error) {
+            console.error('Error deleting product:', error);
+            toast({ title: 'Fout bij verwijderen', variant: 'destructive' });
+        }
+    };
+
+    const handleSaveProduct = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingProduct) return;
+
+        const payload = {
+            name: editingProduct.name,
+            category: editingProduct.category || 'Overig',
+            description: editingProduct.description,
+            price: editingProduct.price_on_request ? null : editingProduct.price,
+            price_on_request: editingProduct.price_on_request,
+            image_url: editingProduct.image_url,
+            is_available: editingProduct.is_available,
+            is_featured: editingProduct.is_featured,
+        };
+
+        try {
+            if (editingProduct.id) {
+                const { error } = await supabase.from('products').update(payload).eq('id', editingProduct.id);
+                if (error) throw error;
+                setProducts(products.map((p) => (p.id === editingProduct.id ? editingProduct : p)));
+                toast({ title: 'Product bijgewerkt' });
+            } else {
+                const { data, error } = await supabase.from('products').insert([payload]).select().single();
+                if (error) throw error;
+                setProducts([data, ...products]);
+                toast({ title: 'Product toegevoegd' });
+            }
+            setIsProductDialogOpen(false);
+        } catch (error) {
+            console.error('Error saving product:', error);
+            toast({ title: 'Fout bij opslaan', variant: 'destructive' });
         }
     };
 
@@ -227,27 +271,13 @@ const Admin = () => {
                         <form onSubmit={handleLogin} className="space-y-4">
                             <div>
                                 <Label htmlFor="email">Email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
-                                />
+                                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                             </div>
                             <div>
                                 <Label htmlFor="password">Wachtwoord</Label>
-                                <Input
-                                    id="password"
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
+                                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                             </div>
-                            <Button type="submit" className="w-full">
-                                Inloggen
-                            </Button>
+                            <Button type="submit" className="w-full">Inloggen</Button>
                         </form>
                     </CardContent>
                 </Card>
@@ -256,220 +286,257 @@ const Admin = () => {
     }
 
     return (
-        <div className="container mx-auto py-8">
+        <div className="container mx-auto py-8 px-4">
             <div className="flex justify-between items-center mb-8">
-                <h1 className="text-3xl font-bold">Tractor Beheer</h1>
-                <div className="space-x-4">
-                    <Button onClick={() => {
-                        setEditingTractor({
-                            id: '',
-                            title: '',
-                            brand: '',
-                            model: '',
-                            year: new Date().getFullYear(),
-                            hours: 0,
-                            price: 0,
-                            location: 'Herpt',
-                            description: '',
-                            image_url: '',
-                            marktplaats_url: '',
-                            is_featured: false,
-                            is_available: true,
-                            is_sold: false,
-                        });
-                        setIsDialogOpen(true);
-                    }}>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Nieuwe Tractor
-                    </Button>
-                    <Button variant="outline" onClick={handleLogout}>
-                        Uitloggen
-                    </Button>
-                </div>
+                <h1 className="text-3xl font-bold">Beheerpaneel</h1>
+                <Button variant="outline" onClick={handleLogout}>Uitloggen</Button>
             </div>
 
-            {loading ? (
-                <div className="text-center">Laden...</div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {tractors.map((tractor) => (
-                        <Card key={tractor.id} className="relative">
-                            {tractor.is_sold && (
-                                <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-10">
-                                    <span className="text-white text-2xl font-bold transform -rotate-45">VERKOCHT</span>
-                                </div>
-                            )}
-                            <CardHeader>
-                                <CardTitle>{tractor.title}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-2">
-                                    <p><strong>Merk:</strong> {tractor.brand}</p>
-                                    <p><strong>Model:</strong> {tractor.model}</p>
-                                    <p><strong>Bouwjaar:</strong> {tractor.year}</p>
-                                    <p><strong>Uren:</strong> {tractor.hours}</p>
-                                    <p><strong>Prijs:</strong> €{tractor.price.toLocaleString()}</p>
-                                    <div className="flex space-x-2 mt-4">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => handleEdit(tractor)}
-                                        >
-                                            <Edit className="h-4 w-4 mr-2" />
-                                            Bewerken
-                                        </Button>
-                                        <Button
-                                            variant="destructive"
-                                            size="sm"
-                                            onClick={() => handleDelete(tractor.id)}
-                                        >
-                                            <Trash2 className="h-4 w-4 mr-2" />
-                                            Verwijderen
-                                        </Button>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-            )}
+            <Tabs defaultValue="tractors">
+                <TabsList className="mb-8">
+                    <TabsTrigger value="tractors" className="flex items-center gap-2">
+                        <TractorIcon className="h-4 w-4" /> Tractoren
+                    </TabsTrigger>
+                    <TabsTrigger value="products" className="flex items-center gap-2">
+                        <Package className="h-4 w-4" /> Webshop / Producten
+                    </TabsTrigger>
+                </TabsList>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent className="max-w-2xl">
+                {/* ---------- Tractoren tab ---------- */}
+                <TabsContent value="tractors">
+                    <div className="flex justify-end mb-6">
+                        <Button onClick={() => { setEditingTractor(emptyTractor()); setIsTractorDialogOpen(true); }}>
+                            <Plus className="mr-2 h-4 w-4" /> Nieuwe Tractor
+                        </Button>
+                    </div>
+
+                    {loadingTractors ? (
+                        <div className="text-center">Laden...</div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {tractors.map((tractor) => (
+                                <Card key={tractor.id} className="relative">
+                                    {tractor.is_sold && (
+                                        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-10">
+                                            <span className="text-white text-2xl font-bold transform -rotate-45">VERKOCHT</span>
+                                        </div>
+                                    )}
+                                    <CardHeader>
+                                        <CardTitle>{tractor.title}</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-2">
+                                            <p><strong>Merk:</strong> {tractor.brand}</p>
+                                            <p><strong>Model:</strong> {tractor.model}</p>
+                                            <p><strong>Bouwjaar:</strong> {tractor.year}</p>
+                                            <p><strong>Uren:</strong> {tractor.hours}</p>
+                                            <p><strong>Prijs:</strong> €{tractor.price.toLocaleString()}</p>
+                                            <div className="flex space-x-2 mt-4">
+                                                <Button variant="outline" size="sm" onClick={() => { setEditingTractor(tractor); setIsTractorDialogOpen(true); }}>
+                                                    <Edit className="h-4 w-4 mr-2" /> Bewerken
+                                                </Button>
+                                                <Button variant="destructive" size="sm" onClick={() => handleDeleteTractor(tractor.id)}>
+                                                    <Trash2 className="h-4 w-4 mr-2" /> Verwijderen
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+                </TabsContent>
+
+                {/* ---------- Producten tab ---------- */}
+                <TabsContent value="products">
+                    <div className="flex justify-end mb-6">
+                        <Button onClick={() => { setEditingProduct(emptyProduct()); setIsProductDialogOpen(true); }}>
+                            <Plus className="mr-2 h-4 w-4" /> Nieuw Product
+                        </Button>
+                    </div>
+
+                    {loadingProducts ? (
+                        <div className="text-center">Laden...</div>
+                    ) : products.length === 0 ? (
+                        <div className="text-center text-gray-500 py-12">
+                            Nog geen producten. Voeg je eerste product toe voor de webshop-pagina.
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {products.map((product) => (
+                                <Card key={product.id} className="relative">
+                                    {!product.is_available && (
+                                        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-10">
+                                            <span className="text-white text-xl font-bold">NIET BESCHIKBAAR</span>
+                                        </div>
+                                    )}
+                                    <CardHeader>
+                                        <CardTitle>{product.name}</CardTitle>
+                                        <p className="text-sm text-gray-500">{product.category}</p>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-2">
+                                            <p>
+                                                <strong>Prijs:</strong>{' '}
+                                                {product.price_on_request || product.price === null
+                                                    ? 'Op aanvraag'
+                                                    : `€${product.price.toLocaleString()}`}
+                                            </p>
+                                            {product.is_featured && <p className="text-agri-red font-semibold text-sm">Uitgelicht</p>}
+                                            <div className="flex space-x-2 mt-4">
+                                                <Button variant="outline" size="sm" onClick={() => { setEditingProduct(product); setIsProductDialogOpen(true); }}>
+                                                    <Edit className="h-4 w-4 mr-2" /> Bewerken
+                                                </Button>
+                                                <Button variant="destructive" size="sm" onClick={() => handleDeleteProduct(product.id)}>
+                                                    <Trash2 className="h-4 w-4 mr-2" /> Verwijderen
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+                </TabsContent>
+            </Tabs>
+
+            {/* ---------- Tractor dialoog ---------- */}
+            <Dialog open={isTractorDialogOpen} onOpenChange={setIsTractorDialogOpen}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>
-                            {editingTractor?.id ? 'Tractor Bewerken' : 'Nieuwe Tractor'}
-                        </DialogTitle>
+                        <DialogTitle>{editingTractor?.id ? 'Tractor Bewerken' : 'Nieuwe Tractor'}</DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={editingTractor?.id ? handleSave : handleCreate} className="space-y-4">
+                    <form onSubmit={handleSaveTractor} className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <Label htmlFor="title">Titel</Label>
-                                <Input
-                                    id="title"
-                                    value={editingTractor?.title || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, title: e.target.value } : null)}
-                                    required
-                                />
+                                <Input id="title" value={editingTractor?.title || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, title: e.target.value } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="brand">Merk</Label>
-                                <Input
-                                    id="brand"
-                                    value={editingTractor?.brand || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, brand: e.target.value } : null)}
-                                    required
-                                />
+                                <Input id="brand" value={editingTractor?.brand || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, brand: e.target.value } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="model">Model</Label>
-                                <Input
-                                    id="model"
-                                    value={editingTractor?.model || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, model: e.target.value } : null)}
-                                    required
-                                />
+                                <Input id="model" value={editingTractor?.model || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, model: e.target.value } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="year">Bouwjaar</Label>
-                                <Input
-                                    id="year"
-                                    type="number"
-                                    value={editingTractor?.year || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, year: parseInt(e.target.value) } : null)}
-                                    required
-                                />
+                                <Input id="year" type="number" value={editingTractor?.year || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, year: parseInt(e.target.value) } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="hours">Uren</Label>
-                                <Input
-                                    id="hours"
-                                    type="number"
-                                    value={editingTractor?.hours || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, hours: parseInt(e.target.value) } : null)}
-                                    required
-                                />
+                                <Input id="hours" type="number" value={editingTractor?.hours || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, hours: parseInt(e.target.value) } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="price">Prijs</Label>
-                                <Input
-                                    id="price"
-                                    type="number"
-                                    value={editingTractor?.price || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, price: parseFloat(e.target.value) } : null)}
-                                    required
-                                />
+                                <Input id="price" type="number" value={editingTractor?.price || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, price: parseFloat(e.target.value) } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="location">Locatie</Label>
-                                <Input
-                                    id="location"
-                                    value={editingTractor?.location || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, location: e.target.value } : null)}
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <Label htmlFor="image_url">Afbeelding URL</Label>
-                                <Input
-                                    id="image_url"
-                                    value={editingTractor?.image_url || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, image_url: e.target.value } : null)}
-                                />
+                                <Input id="location" value={editingTractor?.location || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, location: e.target.value } : null)} required />
                             </div>
                             <div>
                                 <Label htmlFor="marktplaats_url">Marktplaats URL</Label>
-                                <Input
-                                    id="marktplaats_url"
-                                    value={editingTractor?.marktplaats_url || ''}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, marktplaats_url: e.target.value } : null)}
-                                />
+                                <Input id="marktplaats_url" value={editingTractor?.marktplaats_url || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, marktplaats_url: e.target.value } : null)} />
                             </div>
                         </div>
+
+                        <ImageUploadField
+                            label="Afbeelding"
+                            value={editingTractor?.image_url || ''}
+                            folder="tractors"
+                            onChange={(url) => setEditingTractor((p) => p ? { ...p, image_url: url } : null)}
+                        />
+
                         <div>
                             <Label htmlFor="description">Beschrijving</Label>
-                            <Textarea
-                                id="description"
-                                value={editingTractor?.description || ''}
-                                onChange={(e) => setEditingTractor(prev => prev ? { ...prev, description: e.target.value } : null)}
-                            />
+                            <Textarea id="description" value={editingTractor?.description || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, description: e.target.value } : null)} />
                         </div>
                         <div className="flex space-x-4">
-                            <div className="flex items-center space-x-2">
-                                <input
-                                    type="checkbox"
-                                    id="is_featured"
-                                    checked={editingTractor?.is_featured || false}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, is_featured: e.target.checked } : null)}
-                                />
-                                <Label htmlFor="is_featured">Uitgelicht</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <input
-                                    type="checkbox"
-                                    id="is_available"
-                                    checked={editingTractor?.is_available || false}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, is_available: e.target.checked } : null)}
-                                />
-                                <Label htmlFor="is_available">Beschikbaar</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <input
-                                    type="checkbox"
-                                    id="is_sold"
-                                    checked={editingTractor?.is_sold || false}
-                                    onChange={(e) => setEditingTractor(prev => prev ? { ...prev, is_sold: e.target.checked } : null)}
-                                />
-                                <Label htmlFor="is_sold">Verkocht</Label>
-                            </div>
+                            <label className="flex items-center space-x-2">
+                                <input type="checkbox" checked={editingTractor?.is_featured || false} onChange={(e) => setEditingTractor((p) => p ? { ...p, is_featured: e.target.checked } : null)} />
+                                <span>Uitgelicht</span>
+                            </label>
+                            <label className="flex items-center space-x-2">
+                                <input type="checkbox" checked={editingTractor?.is_available || false} onChange={(e) => setEditingTractor((p) => p ? { ...p, is_available: e.target.checked } : null)} />
+                                <span>Beschikbaar</span>
+                            </label>
+                            <label className="flex items-center space-x-2">
+                                <input type="checkbox" checked={editingTractor?.is_sold || false} onChange={(e) => setEditingTractor((p) => p ? { ...p, is_sold: e.target.checked } : null)} />
+                                <span>Verkocht</span>
+                            </label>
                         </div>
                         <div className="flex justify-end space-x-2">
-                            <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                                Annuleren
-                            </Button>
-                            <Button type="submit">
-                                {editingTractor?.id ? 'Opslaan' : 'Toevoegen'}
-                            </Button>
+                            <Button type="button" variant="outline" onClick={() => setIsTractorDialogOpen(false)}>Annuleren</Button>
+                            <Button type="submit">{editingTractor?.id ? 'Opslaan' : 'Toevoegen'}</Button>
+                        </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* ---------- Product dialoog ---------- */}
+            <Dialog open={isProductDialogOpen} onOpenChange={setIsProductDialogOpen}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>{editingProduct?.id ? 'Product Bewerken' : 'Nieuw Product'}</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleSaveProduct} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label htmlFor="name">Naam</Label>
+                                <Input id="name" value={editingProduct?.name || ''} onChange={(e) => setEditingProduct((p) => p ? { ...p, name: e.target.value } : null)} required />
+                            </div>
+                            <div>
+                                <Label htmlFor="category">Categorie</Label>
+                                <Input id="category" value={editingProduct?.category || ''} onChange={(e) => setEditingProduct((p) => p ? { ...p, category: e.target.value } : null)} placeholder="bv. Onderdelen, Accessoires, Gebruikte machines" required />
+                            </div>
+                            <div>
+                                <Label htmlFor="p_price">Prijs (€)</Label>
+                                <Input
+                                    id="p_price"
+                                    type="number"
+                                    disabled={editingProduct?.price_on_request}
+                                    value={editingProduct?.price ?? ''}
+                                    onChange={(e) => setEditingProduct((p) => p ? { ...p, price: e.target.value ? parseFloat(e.target.value) : null } : null)}
+                                />
+                            </div>
+                            <div className="flex items-end pb-2">
+                                <label className="flex items-center space-x-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={editingProduct?.price_on_request || false}
+                                        onChange={(e) => setEditingProduct((p) => p ? { ...p, price_on_request: e.target.checked } : null)}
+                                    />
+                                    <span>Prijs op aanvraag</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <ImageUploadField
+                            label="Afbeelding"
+                            value={editingProduct?.image_url || ''}
+                            folder="products"
+                            onChange={(url) => setEditingProduct((p) => p ? { ...p, image_url: url } : null)}
+                        />
+
+                        <div>
+                            <Label htmlFor="p_description">Beschrijving</Label>
+                            <Textarea id="p_description" value={editingProduct?.description || ''} onChange={(e) => setEditingProduct((p) => p ? { ...p, description: e.target.value } : null)} />
+                        </div>
+                        <div className="flex space-x-4">
+                            <label className="flex items-center space-x-2">
+                                <input type="checkbox" checked={editingProduct?.is_featured || false} onChange={(e) => setEditingProduct((p) => p ? { ...p, is_featured: e.target.checked } : null)} />
+                                <span>Uitgelicht</span>
+                            </label>
+                            <label className="flex items-center space-x-2">
+                                <input type="checkbox" checked={editingProduct?.is_available || false} onChange={(e) => setEditingProduct((p) => p ? { ...p, is_available: e.target.checked } : null)} />
+                                <span>Beschikbaar</span>
+                            </label>
+                        </div>
+                        <div className="flex justify-end space-x-2">
+                            <Button type="button" variant="outline" onClick={() => setIsProductDialogOpen(false)}>Annuleren</Button>
+                            <Button type="submit">{editingProduct?.id ? 'Opslaan' : 'Toevoegen'}</Button>
                         </div>
                     </form>
                 </DialogContent>
@@ -478,4 +545,4 @@ const Admin = () => {
     );
 };
 
-export default Admin; 
+export default Admin;

@@ -1,6 +1,9 @@
 
 import { Wrench, Shield, Truck, Settings, Users, Clock } from 'lucide-react';
 import Layout from '../components/Layout';
+import Seo from '@/components/Seo';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import { siteConfig, getPhoneHref } from '@/config/site';
 
 const Diensten = () => {
   const mainServices = [
@@ -74,15 +77,21 @@ const Diensten = () => {
 
   return (
     <Layout>
+      <Seo
+        title="Diensten"
+        description="Reparatie en onderhoud van tractoren, landbouwmachines, tuin- en parkmachines en APK-keuringen bij VOF van Bladel in Herpt."
+        path="/diensten"
+      />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white py-16">
+        <Breadcrumbs items={[{ label: 'Diensten' }]} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-6">
               Onze Diensten
             </h1>
             <p className="text-xl max-w-3xl mx-auto">
-              Compleet onderhoud en reparatie voor al uw landbouwmachines, 
+              Compleet onderhoud en reparatie voor al uw landbouwmachines,
               tractoren en voertuigen. Sinds 1983 uw betrouwbare partner.
             </p>
           </div>
@@ -223,12 +232,18 @@ const Diensten = () => {
             >
               Contact Opnemen
             </a>
-            <a 
-              href="tel:+" 
-              className="border-2 border-white hover:bg-white hover:text-agri-green text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200"
-            >
-              Direct Bellen
-            </a>
+            {siteConfig.contact.phone ? (
+              <a
+                href={getPhoneHref(siteConfig.contact.phone)}
+                className="border-2 border-white hover:bg-white hover:text-agri-green text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200"
+              >
+                Direct Bellen
+              </a>
+            ) : (
+              <span className="border-2 border-white/50 text-white/70 px-8 py-3 rounded-lg font-semibold cursor-not-allowed">
+                Telefoonnummer volgt
+              </span>
+            )}
           </div>
         </div>
       </section>

@@ -98,4 +98,11 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Zichtbare focusring voor toetsenbordnavigatie (a11y) */
+  :focus-visible {
+    outline: 3px solid #1e5631;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }

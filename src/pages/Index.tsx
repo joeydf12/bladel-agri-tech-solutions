@@ -2,10 +2,14 @@
 import { Wrench, Shield, Truck, Award, Phone, MapPin, Clock, ExternalLink, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import Seo from '@/components/Seo';
+import Testimonials from '@/components/Testimonials';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { brands } from '@/data/brands';
+import { siteConfig, getPhoneHref } from '@/config/site';
 
 interface Tractor {
   id: string;
@@ -24,41 +28,26 @@ const Index = () => {
       icon: <Wrench className="h-12 w-12" />,
       title: "Reparatie & Onderhoud",
       description: "Professionele reparatie en onderhoud van tractoren, landbouwmachines en tuinmachines",
-      image: "../images/reparatie.jpg"
+      image: "/images/reparatie.jpg"
     },
     {
       icon: <Shield className="h-12 w-12" />,
       title: "APK-keuringen",
       description: "Erkende APK-keuringen voor auto's en bedrijfsvoertuigen",
-      image: "../images/apk.jpg"
+      image: "/images/apk.jpg"
     },
     {
       icon: <Truck className="h-12 w-12" />,
       title: "Grondverzet",
       description: "Onderhoud en reparatie van grondverzetmachines",
-      image: "https://images.unsplash.com/photo-1465379944081-7f47de8d74ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+      image: "/placeholder.svg"
     },
     {
       icon: <Award className="h-12 w-12" />,
       title: "Gebruikte Machines",
       description: "Verkoop van gebruikte tractoren en landbouwmachines via Marktplaats",
-      image: "../images/ander.jpeg"
+      image: "/images/ander.jpeg"
     }
-  ];
-
-  const brands = [
-    { name: "McCormick", featured: true },
-    { name: "Zetor", featured: true },
-    { name: "Claas", featured: true },
-    { name: "Amazone", featured: true },
-    { name: "Fella", featured: false },
-    { name: "Saphir", featured: false },
-    { name: "Perfect", featured: false },
-    { name: "Hekamp", featured: false },
-    { name: "BVL", featured: false },
-    { name: "Peecon", featured: false },
-    { name: "Agromet", featured: false },
-    { name: "Thailift", featured: false }
   ];
 
   // Fetch featured tractors from Supabase
@@ -98,14 +87,20 @@ const Index = () => {
 
   return (
     <Layout>
+      <Seo
+        title="Tractoren, landbouwmachines & APK-keuringen"
+        description="VOF van Bladel - Sinds 1983 specialist in reparatie en onderhoud van tractoren, landbouwmachines en tuinmachines. Erkend dealer, APK-keuringen, Herpt."
+        path="/"
+      />
       {/* Hero Section */}
       <section className="relative bg-gradient-to-r from-agri-green via-agri-brown to-agri-green min-h-[600px] flex items-center">
         <div className="absolute inset-0 bg-black opacity-40"></div>
         <div className="absolute inset-0">
           <img
-            src="../images/homefoto.jpg"
+            src="/images/homefoto.jpg"
             alt="Tractor in het veld"
             className="w-full h-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-agri-green/80 via-agri-brown/60 to-agri-green/80"></div>
         </div>
@@ -192,6 +187,8 @@ const Index = () => {
                         src={tractor.image_url || '/placeholder.svg'}
                         alt={tractor.title}
                         className="w-full h-48 object-cover rounded-t-lg"
+                        loading="lazy"
+                        decoding="async"
                       />
                       <div className="absolute top-4 right-4 bg-agri-red text-white px-3 py-1 rounded-full font-bold">
                         {formatPrice(tractor.price)}
@@ -273,6 +270,8 @@ const Index = () => {
                     src={service.image}
                     alt={service.title}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    loading="lazy"
+                    decoding="async"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                   <div className="absolute bottom-4 left-4 text-agri-red bg-white p-3 rounded-full">
@@ -338,9 +337,11 @@ const Index = () => {
 
             <div className="relative">
               <img
-                src="../images/homefoto.jpg"
+                src="/images/homefoto.jpg"
                 alt="Werkplaats VOF van Bladel"
                 className="w-full h-96 object-cover rounded-2xl shadow-2xl"
+                loading="lazy"
+                decoding="async"
               />
               <div className="absolute -bottom-6 -right-6 bg-agri-red text-white p-6 rounded-xl shadow-xl">
                 <div className="text-2xl font-bold">Sinds 1983</div>
@@ -398,6 +399,8 @@ const Index = () => {
         </div>
       </section>
 
+      <Testimonials />
+
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-agri-green to-agri-brown text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-black opacity-20"></div>
@@ -416,12 +419,18 @@ const Index = () => {
             >
               Direct Contact
             </Link>
-            <a
-              href="tel:+"
-              className="border-2 border-white hover:bg-white hover:text-agri-green text-white px-10 py-4 rounded-lg font-semibold text-lg transition-all duration-300"
-            >
-              24/7 Spoednummer
-            </a>
+            {siteConfig.contact.emergencyPhone ? (
+              <a
+                href={getPhoneHref(siteConfig.contact.emergencyPhone)}
+                className="border-2 border-white hover:bg-white hover:text-agri-green text-white px-10 py-4 rounded-lg font-semibold text-lg transition-all duration-300"
+              >
+                24/7 Spoednummer
+              </a>
+            ) : (
+              <span className="border-2 border-white/50 text-white/70 px-10 py-4 rounded-lg font-semibold text-lg cursor-not-allowed">
+                Spoednummer volgt
+              </span>
+            )}
           </div>
         </div>
       </section>

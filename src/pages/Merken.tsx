@@ -1,52 +1,13 @@
 
 import { Award, CheckCircle, Truck, Users } from 'lucide-react';
 import Layout from '../components/Layout';
+import Seo from '@/components/Seo';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import { brands } from '@/data/brands';
 
 const Merken = () => {
-  const majorBrands = [
-    {
-      name: "McCormick",
-      category: "Tractoren",
-      description: "Officieel dealer van McCormick tractoren - betrouwbare machines voor elke agrarische toepassing",
-      specialties: ["Tractoren", "Onderdelen", "Service", "Garantie"]
-    },
-    {
-      name: "Zetor",
-      category: "Tractoren", 
-      description: "Erkend dealer van Zetor tractoren - robuuste en betaalbare landbouwmachines",
-      specialties: ["Tractoren", "Onderdelen", "Reparaties", "Onderhoud"]
-    },
-    {
-      name: "Claas",
-      category: "Hooibouw",
-      description: "Specialist in Claas hooibouwmachines - van maaimachines tot balenpers",
-      specialties: ["Maaiers", "Schudders", "Balenpers", "Service"]
-    },
-    {
-      name: "Amazone",
-      category: "Grondbewerking",
-      description: "Dealer van Amazone machines voor grondbewerking en zaaien",
-      specialties: ["Ploegen", "Cultivators", "Zaaimachines", "Onderhoud"]
-    }
-  ];
-
-  const allBrands = [
-    { name: "McCormick", category: "Tractoren" },
-    { name: "Zetor", category: "Tractoren" },
-    { name: "Fella", category: "Hooibouw" },
-    { name: "Amazone", category: "Grondbewerking" },
-    { name: "Claas", category: "Hooibouw" },
-    { name: "Saphir", category: "Machines" },
-    { name: "Perfect", category: "Machines" },
-    { name: "Hekamp", category: "Machines" },
-    { name: "BVL", category: "Voermengwagens" },
-    { name: "Peecon", category: "Machines" },
-    { name: "Agromet", category: "Machines" },
-    { name: "Thailift", category: "Heftrucks" },
-    { name: "Thaler", category: "Mini-loaders" },
-    { name: "Stiga", category: "Gazonmaaiers" },
-    { name: "Farmtech", category: "Machines" }
-  ];
+  const majorBrands = brands.filter((b) => b.featured);
+  const allBrands = brands;
 
   const services = [
     {
@@ -73,8 +34,14 @@ const Merken = () => {
 
   return (
     <Layout>
+      <Seo
+        title="Merken"
+        description="VOF van Bladel is erkend dealer van McCormick, Zetor, Claas, Amazone en meer merken landbouwmachines en tractoren."
+        path="/merken"
+      />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white py-16">
+        <Breadcrumbs items={[{ label: 'Merken' }]} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-6">
@@ -195,10 +162,12 @@ const Merken = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <img 
-                src="https://images.unsplash.com/photo-1465379944081-7f47de8d74ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
-                alt="Landbouwmachines" 
-                className="w-full h-64 lg:h-80 object-cover rounded-lg shadow-lg"
+              <img
+                src="/placeholder.svg"
+                alt="Foto volgt"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-64 lg:h-80 object-cover rounded-lg shadow-lg bg-gray-100"
               />
             </div>
             <div>
