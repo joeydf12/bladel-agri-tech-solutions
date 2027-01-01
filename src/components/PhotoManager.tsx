@@ -51,8 +51,8 @@ const PhotoManager = ({ photos, onChange, onBusy }: Props) => {
                 {i === 0 ? (
                   <span className="text-sm font-semibold">Hoofdfoto</span>
                 ) : (
-                  <Button type="button" variant="outline" size="sm" onClick={() => onChange((l) => [src, ...l.filter((x) => x !== src)])}>
-                    Maak hoofdfoto
+                  <Button type="button" variant="outline" size="sm" aria-label={`Foto ${i + 1} als hoofdfoto`} onClick={() => onChange((l) => [src, ...l.filter((x) => x !== src)])}>
+                    Voorop
                   </Button>
                 )}
                 <Button type="button" variant="ghost" size="icon" aria-label={`Foto ${i + 1} weghalen`} onClick={() => onChange((l) => l.filter((x) => x !== src))}>
