@@ -1,6 +1,9 @@
 
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import Layout from '../components/Layout';
+import ContactForm from '@/components/ContactForm';
+import OpenStatus from '@/components/OpenStatus';
+import { routeHref } from '@/lib/contact';
 import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { siteConfig, getPhoneHref } from '@/config/site';
@@ -14,11 +17,11 @@ const Contact = () => {
         path="/contact"
       />
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white py-16">
+      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white pb-10 md:pb-16">
         <Breadcrumbs items={[{ label: 'Contact' }]} />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
           <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
+            <h1 className="text-3xl md:text-5xl font-bold mb-6">
               Contact
             </h1>
             <p className="text-xl max-w-3xl mx-auto">
@@ -130,28 +133,13 @@ const Contact = () => {
               </div>
             </div>
 
-            {/* Location image */}
-            <div>
-              <h2 className="text-3xl font-bold text-agri-green mb-8">
-                Onze locatie
-              </h2>
-              <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100">
-                <img
-                  src="/placeholder.svg"
-                  alt="Foto volgt"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-64 object-cover rounded-lg bg-gray-100"
-                />
-                <p className="text-center text-gray-600 mt-4">
-                  Onze werkplaats aan de {siteConfig.address.street} in {siteConfig.address.city}
-                </p>
-              </div>
-              <div className="bg-white p-4 rounded-lg shadow mt-6">
-                <h4 className="font-semibold text-agri-green mb-2">Routebeschrijving</h4>
-                <p className="text-gray-600">
-                  Vanaf de A2: afslag richting {siteConfig.address.city}, volg de borden naar {siteConfig.address.street}.
-                </p>
+            <div className="space-y-6">
+              <ContactForm />
+              <div className="bg-white p-4 rounded-lg shadow text-agri-green">
+                <OpenStatus />
+                <a href={routeHref} target="_blank" rel="noreferrer" className="block mt-3 font-semibold text-agri-red underline">
+                  Route naar {siteConfig.address.street}, {siteConfig.address.city}
+                </a>
               </div>
             </div>
           </div>

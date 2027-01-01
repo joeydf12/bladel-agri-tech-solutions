@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Lock } from 'lucide-react';
 import { siteConfig, getPhoneHref } from '@/config/site';
+import { routeHref } from '@/lib/contact';
 
 const Footer = () => {
   return (
@@ -51,7 +52,7 @@ const Footer = () => {
                 <div>
                   <div className="font-semibold">{siteConfig.address.street}</div>
                   <div className="text-gray-300">{siteConfig.address.postalCode} {siteConfig.address.city}</div>
-                  <div className="text-gray-300">{siteConfig.address.country}</div>
+                  <a href={routeHref} target="_blank" rel="noreferrer" className="underline text-gray-300 hover:text-white">Route plannen</a>
                 </div>
               </div>
               <div className="flex items-center space-x-3">
@@ -100,6 +101,9 @@ const Footer = () => {
               <Link to="/diensten" className="block text-gray-300 hover:text-white transition-colors duration-200">
                 → Onze diensten
               </Link>
+              <Link to="/reparatie-landbouwmachines" className="block text-gray-300 hover:text-white">→ Tractoren en landbouwmachines</Link>
+              <Link to="/tuin-park-grondverzet" className="block text-gray-300 hover:text-white">→ Tuin, park en grondverzet</Link>
+              <Link to="/auto-apk" className="block text-gray-300 hover:text-white">→ Auto en APK</Link>
               <Link to="/merken" className="block text-gray-300 hover:text-white transition-colors duration-200">
                 → Erkende merken
               </Link>

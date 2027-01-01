@@ -13,6 +13,8 @@ export const siteConfig = {
     // TODO: vul het echte spoednummer in
     emergencyPhone: "",
     emergencyPhoneDisplay: "Spoednummer volgt",
+    // TODO: WhatsApp-nummer, bv. "0612345678". Zodra ingevuld verschijnen de WhatsApp-knoppen.
+    whatsapp: "",
     email: "info@vofvanbladel.nl",
     serviceEmail: "service@vofvanbladel.nl",
   },

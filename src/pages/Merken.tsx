@@ -40,11 +40,11 @@ const Merken = () => {
         path="/merken"
       />
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white py-16">
+      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white pb-10 md:pb-16">
         <Breadcrumbs items={[{ label: 'Merken' }]} />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
           <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
+            <h1 className="text-3xl md:text-5xl font-bold mb-6">
               Onze Merken
             </h1>
             <p className="text-xl max-w-3xl mx-auto">

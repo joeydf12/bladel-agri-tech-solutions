@@ -19,6 +19,10 @@ const TractorenTeKoop = lazy(() => import("./pages/TractorenTeKoop"));
 const Webshop = lazy(() => import("./pages/Webshop"));
 const Privacybeleid = lazy(() => import("./pages/Privacybeleid"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const MachineDetail = lazy(() => import("./pages/MachineDetail"));
+const ServicePage = lazy(() => import("./pages/ServicePage"));
+const Garage = lazy(() => import("./pages/Garage"));
+const OverOns = lazy(() => import("./pages/OverOns"));
 const Admin = lazy(() => import("./pages/Admin"));
 
 const queryClient = new QueryClient();
@@ -44,6 +48,13 @@ const App = () => (
               <Route path="/diensten" element={<Diensten />} />
               <Route path="/merken" element={<Merken />} />
               <Route path="/tractoren-te-koop" element={<TractorenTeKoop />} />
+              <Route path="/machines/:id" element={<MachineDetail />} />
+              <Route path="/reparatie-landbouwmachines" element={<ServicePage service="landbouw" />} />
+              <Route path="/tuin-park-grondverzet" element={<ServicePage service="tuin" />} />
+              <Route path="/auto-apk" element={<ServicePage service="auto" />} />
+              <Route path="/garage" element={<Garage />} />
+              <Route path="/garage/autos" element={<TractorenTeKoop key="autos" cars />} />
+              <Route path="/over-ons" element={<OverOns />} />
               <Route path="/webshop" element={<Webshop />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/privacybeleid" element={<Privacybeleid />} />

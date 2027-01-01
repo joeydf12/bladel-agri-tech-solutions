@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { Edit, Trash2, Plus, Tractor as TractorIcon, Package } from 'lucide-react';
+import { CATEGORIES } from '@/lib/stock';
 import ImageUploadField from '@/components/ImageUploadField';
 
 interface Tractor {
@@ -27,6 +28,12 @@ interface Tractor {
     is_featured: boolean;
     is_available: boolean;
     is_sold: boolean;
+    is_reserved?: boolean | null;
+    category?: string | null;
+    price_on_request?: boolean | null;
+    vat_note?: string | null;
+    image_urls?: string[] | null;
+    ref_number?: number | null;
 }
 
 interface Product {
@@ -83,6 +90,9 @@ const Admin = () => {
     const [editingTractor, setEditingTractor] = useState<Tractor | null>(null);
     const [isTractorDialogOpen, setIsTractorDialogOpen] = useState(false);
 
+    // Zijn de nieuwe databasekolommen al aangemaakt (migratie websiteplan)?
+    const [extended, setExtended] = useState(false);
+
     // Producten (webshop)
     const [products, setProducts] = useState<Product[]>([]);
     const [loadingProducts, setLoadingProducts] = useState(true);
@@ -126,6 +136,7 @@ const Admin = () => {
     // ---------- Tractoren ----------
 
     const fetchTractors = async () => {
+        supabase.from('tractors').select('ref_number').limit(1).then(({ error }) => setExtended(!error));
         try {
             const { data, error } = await supabase
                 .from('tractors')
@@ -173,6 +184,13 @@ const Admin = () => {
             is_featured: editingTractor.is_featured,
             is_available: editingTractor.is_available,
             is_sold: editingTractor.is_sold,
+            ...(extended && {
+                is_reserved: editingTractor.is_reserved ?? false,
+                category: editingTractor.category || null,
+                price_on_request: editingTractor.price_on_request ?? false,
+                vat_note: editingTractor.vat_note || null,
+                image_urls: (editingTractor.image_urls ?? []).map((u) => u.trim()).filter(Boolean),
+            }),
         };
 
         try {
@@ -322,7 +340,7 @@ const Admin = () => {
                                         </div>
                                     )}
                                     <CardHeader>
-                                        <CardTitle>{tractor.title}</CardTitle>
+                                        <CardTitle>{tractor.title}{tractor.ref_number ? ` (ref. ${tractor.ref_number})` : ''}</CardTitle>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="space-y-2">
@@ -448,6 +466,46 @@ const Admin = () => {
                             folder="tractors"
                             onChange={(url) => setEditingTractor((p) => p ? { ...p, image_url: url } : null)}
                         />
+
+                        {extended ? (
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <Label htmlFor="category">Categorie</Label>
+                                    <select id="category" className="block w-full border rounded-md h-10 px-2" value={editingTractor?.category || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, category: e.target.value } : null)}>
+                                        <option value="">Geen</option>
+                                        {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <Label htmlFor="vat">Btw</Label>
+                                    <select id="vat" className="block w-full border rounded-md h-10 px-2" value={editingTractor?.vat_note || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, vat_note: e.target.value } : null)}>
+                                        <option value="">Niet vermelden</option>
+                                        <option>excl. btw</option>
+                                        <option>incl. btw</option>
+                                    </select>
+                                </div>
+                                <div className="col-span-2">
+                                    <ImageUploadField
+                                        label="Extra foto toevoegen"
+                                        value=""
+                                        folder="tractors"
+                                        onChange={(url) => url.startsWith('http') && setEditingTractor((p) => p ? { ...p, image_urls: [...(p.image_urls ?? []), url] } : null)}
+                                    />
+                                    <Label htmlFor="image_urls">Extra foto's (één link per regel)</Label>
+                                    <Textarea id="image_urls" value={(editingTractor?.image_urls ?? []).join('\n')} onChange={(e) => setEditingTractor((p) => p ? { ...p, image_urls: e.target.value.split('\n') } : null)} />
+                                </div>
+                                <label className="flex items-center space-x-2">
+                                    <input type="checkbox" checked={editingTractor?.is_reserved || false} onChange={(e) => setEditingTractor((p) => p ? { ...p, is_reserved: e.target.checked } : null)} />
+                                    <span>Gereserveerd</span>
+                                </label>
+                                <label className="flex items-center space-x-2">
+                                    <input type="checkbox" checked={editingTractor?.price_on_request || false} onChange={(e) => setEditingTractor((p) => p ? { ...p, price_on_request: e.target.checked } : null)} />
+                                    <span>Prijs op aanvraag</span>
+                                </label>
+                            </div>
+                        ) : (
+                            <p className="text-sm text-gray-500">Voer de database-migratie uit voor categorie, btw, extra foto's en de status Gereserveerd.</p>
+                        )}
 
                         <div>
                             <Label htmlFor="description">Beschrijving</Label>

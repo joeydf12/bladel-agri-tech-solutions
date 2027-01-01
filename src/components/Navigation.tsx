@@ -1,46 +1,73 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import { setSide, sideFor } from '@/lib/side';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
-  const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'Diensten', href: '/diensten' },
-    { name: 'Merken', href: '/merken' },
-    { name: 'Tractoren te koop', href: '/tractoren-te-koop' },
-    { name: 'Webshop', href: '/webshop' },
-    { name: 'Contact', href: '/contact' },
-  ];
+  const side = sideFor(location.pathname);
+  const home = side === 'garage' ? '/garage' : '/';
+  const navigation = side === 'garage'
+    ? [
+        { name: 'Home', href: '/garage' },
+        { name: 'APK & onderhoud', href: '/auto-apk' },
+        { name: "Auto's te koop", href: '/garage/autos' },
+        { name: 'Over ons', href: '/over-ons' },
+        { name: 'Contact', href: '/contact' },
+      ]
+    : [
+        { name: 'Home', href: '/' },
+        { name: 'Diensten', href: '/diensten' },
+        { name: 'Merken', href: '/merken' },
+        { name: 'Te koop', href: '/tractoren-te-koop' },
+        { name: 'Webshop', href: '/webshop' },
+        { name: 'Over ons', href: '/over-ons' },
+        { name: 'Contact', href: '/contact' },
+      ];
 
   const isActive = (href: string) => location.pathname === href;
 
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50 border-b-2 border-agri-red">
+      <div className="bg-gray-100 border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex" role="group" aria-label="Kies landbouw of autogarage">
+          {([['landbouw', 'Landbouw', '/'], ['garage', 'Autogarage', '/garage']] as const).map(([key, label, to]) => (
+            <Link
+              key={key}
+              to={to}
+              onClick={() => { setSide(key); setIsOpen(false); }}
+              aria-current={side === key ? 'true' : undefined}
+              className={`flex-1 sm:flex-none text-center px-6 py-2 text-sm font-bold border-b-4 ${side === key ? 'bg-white text-agri-green border-agri-red' : 'text-gray-500 border-transparent hover:text-agri-green'}`}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-16 sm:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3">
+          <Link to={home} className="flex items-center space-x-3">
             <img
               src="/images/logovofvbladel.png"
               alt="VOF van Bladel Logo"
-              className="h-12 w-auto"
+              className="h-10 sm:h-12 w-auto"
             />
             <div>
-              <span className="text-2xl font-bold text-agri-green">VOF van Bladel</span>
+              <span className="text-lg sm:text-2xl font-bold text-agri-green whitespace-nowrap">VOF van Bladel</span>
               <div className="text-xs text-gray-600 font-medium">Sinds 1983</div>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-1">
+          <div className="hidden xl:flex space-x-1">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
-                className={`px-6 py-3 text-lg font-semibold rounded-lg transition-all duration-200 ${isActive(item.href)
+                className={`px-3 py-2 text-base whitespace-nowrap font-semibold rounded-lg transition-all duration-200 ${isActive(item.href)
                   ? 'text-white bg-agri-red shadow-lg'
                   : 'text-agri-green hover:text-agri-red hover:bg-gray-50'
                   }`}
@@ -51,7 +78,7 @@ const Navigation = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? 'Menu sluiten' : 'Menu openen'}
@@ -65,7 +92,7 @@ const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden border-t border-gray-200">
+          <div className="xl:hidden border-t border-gray-200">
             <div className="px-2 pt-4 pb-6 space-y-2 bg-gray-50">
               {navigation.map((item) => (
                 <Link
