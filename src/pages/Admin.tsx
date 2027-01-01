@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -296,10 +297,12 @@ const Admin = () => {
 
     if (!isAuthenticated) {
         return (
+            <>
+            <Helmet><title>Beheer | VOF van Bladel</title><meta name="robots" content="noindex" /></Helmet>
             <main className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
                 <Card className="w-full max-w-md">
                     <CardHeader>
-                        <CardTitle className="text-center">Inloggen beheer</CardTitle>
+                        <h1 className="text-2xl font-bold text-center">Inloggen beheer</h1>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleLogin} className="space-y-4">
@@ -317,6 +320,7 @@ const Admin = () => {
                     </CardContent>
                 </Card>
             </main>
+            </>
         );
     }
 

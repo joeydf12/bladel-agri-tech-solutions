@@ -28,13 +28,13 @@ const Garage = () => {
       </PageHero>
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-4">
         {tiles.map((t) => (
-          <Link key={t.title} to={t.to} className="rounded-xl border-2 border-gray-200 hover:border-agri-red p-6">
-            <h2 className="text-xl font-bold text-ink mb-2">{t.title}</h2>
-            <p className="text-gray-600">{t.text}</p>
+          <Link key={t.title} to={t.to} className="rounded-xl bg-steel hover:bg-ink group p-6 transition-colors">
+            <h2 className="text-2xl font-bold text-ink group-hover:text-white mb-2">{t.title}</h2>
+            <p className="text-gray-700 group-hover:text-gray-200">{t.text}</p>
           </Link>
         ))}
       </section>
-      <section className="py-12 bg-gray-50">
+      <section className="py-12 bg-steel">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-ink mb-6">Auto's te koop</h2>
           {cars.length > 0 ? (
