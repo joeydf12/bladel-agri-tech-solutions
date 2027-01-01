@@ -27,8 +27,8 @@ const formatPrice = (price: number) =>
   new Intl.NumberFormat('nl-NL', {
     style: 'currency',
     currency: 'EUR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(price);
 
 const Webshop = () => {
