@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { siteConfig } from '@/config/site';
 import Layout from '@/components/Layout';
 import Seo from '@/components/Seo';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -70,8 +72,31 @@ const MachineDetail = () => {
     ['Locatie', m.location],
   ].filter(([, v]) => v) as [string, string][];
 
+  // Voor Google: product met prijs en beschikbaarheid
+  const structured = {
+    '@context': 'https://schema.org',
+    '@type': car ? 'Car' : 'Product',
+    name: m.title,
+    brand: { '@type': 'Brand', name: m.brand },
+    model: m.model,
+    image: photos.length ? photos.map((p) => new URL(p, siteConfig.url).href) : undefined,
+    description: m.description || undefined,
+    offers:
+      m.price_on_request || !m.price
+        ? undefined
+        : {
+            '@type': 'Offer',
+            price: m.price,
+            priceCurrency: 'EUR',
+            availability: `https://schema.org/${m.is_sold ? 'SoldOut' : 'InStock'}`,
+          },
+  };
+
   return (
     <Layout>
+      <Helmet>
+        <script type="application/ld+json">{JSON.stringify(structured).replace(/</g, '\\u003c')}</script>
+      </Helmet>
       <Seo title={`${name} te koop in Herpt`} description={`${name}, ${usageLabel(m)}. ${priceLabel(m)}. Bij VOF van Bladel in Herpt.`} path={`/machines/${m.id}`} />
       <div className="bg-ink text-white">
         <Breadcrumbs items={[{ label: car ? "Auto's te koop" : 'Machines te koop', href: car ? '/garage/autos' : '/tractoren-te-koop' }, { label: m.title }]} />
