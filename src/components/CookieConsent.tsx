@@ -35,7 +35,7 @@ const CookieConsent = () => {
         <div className="flex gap-3 flex-shrink-0">
           <Button
             variant="outline"
-            className="border-white text-white hover:bg-white hover:text-agri-green"
+            className="bg-transparent border-white text-white hover:bg-white hover:text-agri-green"
             onClick={() => handleChoice(false)}
           >
             Weigeren
