@@ -85,6 +85,9 @@ const Admin = () => {
     const { toast } = useToast();
     const navigate = useNavigate();
 
+    const [saving, setSaving] = useState(false);
+    const [search, setSearch] = useState('');
+
     // Tractoren
     const [tractors, setTractors] = useState<Tractor[]>([]);
     const [loadingTractors, setLoadingTractors] = useState(true);
@@ -162,8 +165,8 @@ const Admin = () => {
     const handleDeleteTractor = async (id: string) => {
         if (!window.confirm('Weet je zeker dat je dit aanbod wilt verwijderen?')) return;
         try {
-            const { error } = await supabase.from('tractors').delete().eq('id', id);
-            if (error) throw error;
+            const { data, error } = await supabase.from('tractors').delete().eq('id', id).select('id');
+            if (error || !data?.length) throw error ?? new Error('Niets verwijderd');
             setTractors(tractors.filter((t) => t.id !== id));
             toast({ title: 'Verwijderd' });
         } catch (error) {
@@ -185,7 +188,8 @@ const Admin = () => {
 
     const handleSaveTractor = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!editingTractor) return;
+        if (!editingTractor || saving) return;
+        setSaving(true);
 
         const payload = {
             title: editingTractor.title,
@@ -212,8 +216,8 @@ const Admin = () => {
 
         try {
             if (editingTractor.id) {
-                const { error } = await supabase.from('tractors').update(payload).eq('id', editingTractor.id);
-                if (error) throw error;
+                const { data, error } = await supabase.from('tractors').update(payload).eq('id', editingTractor.id).select('id');
+                if (error || !data?.length) throw error ?? new Error('Niets gewijzigd');
                 setTractors(tractors.map((t) => (t.id === editingTractor.id ? editingTractor : t)));
                 toast({ title: 'Bijgewerkt' });
             } else {
@@ -226,6 +230,8 @@ const Admin = () => {
         } catch (error) {
             console.error('Error saving tractor:', error);
             toast({ title: 'Fout bij opslaan', variant: 'destructive' });
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -251,8 +257,8 @@ const Admin = () => {
     const handleDeleteProduct = async (id: string) => {
         if (!window.confirm('Weet je zeker dat je dit product wilt verwijderen?')) return;
         try {
-            const { error } = await supabase.from('products').delete().eq('id', id);
-            if (error) throw error;
+            const { data, error } = await supabase.from('products').delete().eq('id', id).select('id');
+            if (error || !data?.length) throw error ?? new Error('Niets verwijderd');
             setProducts(products.filter((p) => p.id !== id));
             toast({ title: 'Product verwijderd' });
         } catch (error) {
@@ -263,7 +269,8 @@ const Admin = () => {
 
     const handleSaveProduct = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!editingProduct) return;
+        if (!editingProduct || saving) return;
+        setSaving(true);
 
         const payload = {
             name: editingProduct.name,
@@ -278,8 +285,8 @@ const Admin = () => {
 
         try {
             if (editingProduct.id) {
-                const { error } = await supabase.from('products').update(payload).eq('id', editingProduct.id);
-                if (error) throw error;
+                const { data, error } = await supabase.from('products').update(payload).eq('id', editingProduct.id).select('id');
+                if (error || !data?.length) throw error ?? new Error('Niets gewijzigd');
                 setProducts(products.map((p) => (p.id === editingProduct.id ? editingProduct : p)));
                 toast({ title: 'Product bijgewerkt' });
             } else {
@@ -292,6 +299,8 @@ const Admin = () => {
         } catch (error) {
             console.error('Error saving product:', error);
             toast({ title: 'Fout bij opslaan', variant: 'destructive' });
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -349,11 +358,21 @@ const Admin = () => {
                         </Button>
                     </div>
 
+                    <Input
+                        className="mb-6 h-12 text-base"
+                        aria-label="Zoek in je aanbod"
+                        placeholder="Zoek op titel, merk, model of referentie"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+
                     {loadingTractors ? (
                         <div className="text-center">Laden...</div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {tractors.map((tractor) => (
+                            {tractors
+                                .filter((t) => `${t.title} ${t.brand} ${t.model} ${t.ref_number ?? ''}`.toLowerCase().includes(search.trim().toLowerCase()))
+                                .map((tractor) => (
                                 <Card key={tractor.id} className="relative">
                                     <CardHeader>
                                         <CardTitle>{tractor.title}{tractor.ref_number ? ` (ref. ${tractor.ref_number})` : ''}</CardTitle>
@@ -546,7 +565,7 @@ const Admin = () => {
                         </div>
                         <div className="flex justify-end space-x-2">
                             <Button type="button" variant="outline" onClick={() => setIsTractorDialogOpen(false)}>Annuleren</Button>
-                            <Button type="submit">{editingTractor?.id ? 'Opslaan' : 'Toevoegen'}</Button>
+                            <Button type="submit" disabled={saving}>{editingTractor?.id ? 'Opslaan' : 'Toevoegen'}</Button>
                         </div>
                     </form>
                 </DialogContent>
@@ -613,7 +632,7 @@ const Admin = () => {
                         </div>
                         <div className="flex justify-end space-x-2">
                             <Button type="button" variant="outline" onClick={() => setIsProductDialogOpen(false)}>Annuleren</Button>
-                            <Button type="submit">{editingProduct?.id ? 'Opslaan' : 'Toevoegen'}</Button>
+                            <Button type="submit" disabled={saving}>{editingProduct?.id ? 'Opslaan' : 'Toevoegen'}</Button>
                         </div>
                     </form>
                 </DialogContent>

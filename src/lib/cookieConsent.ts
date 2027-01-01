@@ -5,10 +5,18 @@ export const CONSENT_EVENT = 'cookie-consent-changed';
 
 export const getConsent = (): ConsentStatus | null => {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(STORAGE_KEY) as ConsentStatus | null;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) as ConsentStatus | null;
+  } catch {
+    return null;
+  }
 };
 
 export const setConsent = (status: ConsentStatus) => {
-  window.localStorage.setItem(STORAGE_KEY, status);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, status);
+  } catch {
+    // Opslag geblokkeerd: de keuze geldt dan alleen voor dit bezoek.
+  }
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: status }));
 };

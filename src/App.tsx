@@ -8,6 +8,7 @@ import { HelmetProvider } from "react-helmet-async";
 import LocalBusinessSchema from "./components/LocalBusinessSchema";
 import CookieConsent from "./components/CookieConsent";
 import Analytics from "./components/Analytics";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 // Elke pagina in een eigen bundel laden i.p.v. alles in één groot JS-bestand,
 // zodat een bezoeker alleen downloadt wat voor die pagina nodig is.
@@ -42,6 +43,7 @@ const App = () => (
         <LocalBusinessSchema />
         <Analytics />
         <BrowserRouter>
+          <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<Index />} />
@@ -63,6 +65,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          </ErrorBoundary>
           <CookieConsent />
         </BrowserRouter>
       </TooltipProvider>
