@@ -2,7 +2,8 @@
 import { Award, CheckCircle, Truck, Users } from 'lucide-react';
 import Layout from '../components/Layout';
 import Seo from '@/components/Seo';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import PageHero from '@/components/PageHero';
+import { images } from '@/config/images';
 import { brands } from '@/data/brands';
 
 const Merken = () => {
@@ -39,27 +40,13 @@ const Merken = () => {
         description="VOF van Bladel is erkend dealer van McCormick, Zetor, Claas, Amazone en meer merken landbouwmachines en tractoren."
         path="/merken"
       />
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white pb-10 md:pb-16">
-        <Breadcrumbs items={[{ label: 'Merken' }]} />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
-          <div className="text-center">
-            <h1 className="text-3xl md:text-5xl font-bold mb-6">
-              Onze Merken
-            </h1>
-            <p className="text-xl max-w-3xl mx-auto">
-              Erkend dealer van topmerken in de landbouwsector. 
-              Officiële service, originele onderdelen en fabrieksgarantie.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero title="Onze merken" intro="De merken waarmee we werken." image={images.oogst} />
 
       {/* Major Brands Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-agri-green mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Hoofdmerken
             </h2>
             <p className="text-lg text-gray-600">
@@ -72,7 +59,7 @@ const Merken = () => {
               <div key={index} className="bg-gray-50 rounded-lg p-8 hover:shadow-lg transition-shadow duration-200">
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-2xl font-bold text-agri-green mb-2">
+                    <h3 className="text-2xl font-bold text-ink mb-2">
                       {brand.name}
                     </h3>
                     <span className="inline-block bg-agri-red text-white px-3 py-1 rounded-full text-sm font-medium">
@@ -104,7 +91,7 @@ const Merken = () => {
       <section className="py-16 bg-agri-cream">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-agri-green mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Alle Merken
             </h2>
             <p className="text-lg text-gray-600">
@@ -115,7 +102,7 @@ const Merken = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
             {allBrands.map((brand, index) => (
               <div key={index} className="bg-white p-6 rounded-lg shadow text-center hover:shadow-md transition-shadow duration-200">
-                <h3 className="font-bold text-agri-green text-lg mb-2">
+                <h3 className="font-bold text-ink text-lg mb-2">
                   {brand.name}
                 </h3>
                 <p className="text-sm text-gray-600">
@@ -131,7 +118,7 @@ const Merken = () => {
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-agri-green mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Waarom Erkend Dealer?
             </h2>
             <p className="text-lg text-gray-600">
@@ -145,7 +132,7 @@ const Merken = () => {
                 <div className="text-agri-red mb-4 flex justify-center">
                   {service.icon}
                 </div>
-                <h3 className="text-xl font-semibold text-agri-green mb-3">
+                <h3 className="text-xl font-semibold text-ink mb-3">
                   {service.title}
                 </h3>
                 <p className="text-gray-600">
@@ -171,7 +158,7 @@ const Merken = () => {
               />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-agri-green mb-6">
+              <h2 className="text-3xl font-bold text-ink mb-6">
                 Kwaliteit en Betrouwbaarheid
               </h2>
               <p className="text-lg text-gray-700 mb-6">

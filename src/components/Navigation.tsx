@@ -30,16 +30,16 @@ const Navigation = () => {
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <nav className="bg-white shadow-lg sticky top-0 z-50 border-b-2 border-agri-red">
-      <div className="bg-gray-100 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex" role="group" aria-label="Kies landbouw of autogarage">
+    <nav className="bg-white sticky top-0 z-50 border-b border-gray-200">
+      <div className="bg-ink py-1.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1" role="group" aria-label="Kies landbouw of autogarage">
           {([['landbouw', 'Landbouw', '/'], ['garage', 'Autogarage', '/garage']] as const).map(([key, label, to]) => (
             <Link
               key={key}
               to={to}
               onClick={() => { setSide(key); setIsOpen(false); }}
               aria-current={side === key ? 'true' : undefined}
-              className={`flex-1 sm:flex-none text-center px-6 py-2 text-sm font-bold border-b-4 ${side === key ? 'bg-white text-agri-green border-agri-red' : 'text-gray-500 border-transparent hover:text-agri-green'}`}
+              className={`flex-1 sm:flex-none text-center px-6 py-1.5 text-sm font-semibold rounded-full ${side === key ? 'bg-white text-ink' : 'text-white/75 hover:text-white'}`}
             >
               {label}
             </Link>
@@ -56,7 +56,7 @@ const Navigation = () => {
               className="h-10 sm:h-12 w-auto"
             />
             <div>
-              <span className="text-lg sm:text-2xl font-bold text-agri-green whitespace-nowrap">VOF van Bladel</span>
+              <span className="font-display text-xl sm:text-2xl font-bold text-ink whitespace-nowrap">VOF van Bladel</span>
               <div className="text-xs text-gray-600 font-medium">Sinds 1983</div>
             </div>
           </Link>
@@ -68,8 +68,8 @@ const Navigation = () => {
                 key={item.name}
                 to={item.href}
                 className={`px-3 py-2 text-base whitespace-nowrap font-semibold rounded-lg transition-all duration-200 ${isActive(item.href)
-                  ? 'text-white bg-agri-red shadow-lg'
-                  : 'text-agri-green hover:text-agri-red hover:bg-gray-50'
+                  ? 'text-agri-red'
+                  : 'text-ink hover:text-agri-red'
                   }`}
               >
                 {item.name}
@@ -83,7 +83,7 @@ const Navigation = () => {
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? 'Menu sluiten' : 'Menu openen'}
               aria-expanded={isOpen}
-              className="p-3 rounded-lg text-agri-green hover:text-agri-red hover:bg-gray-50 transition-colors duration-200"
+              className="p-3 rounded-lg text-ink hover:text-agri-red hover:bg-gray-50 transition-colors duration-200"
             >
               {isOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
             </button>

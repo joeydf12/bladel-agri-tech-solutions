@@ -15,7 +15,7 @@ const Privacybeleid = () => {
         description="Privacybeleid van VOF van Bladel: hoe wij omgaan met persoonsgegevens en cookies."
         path="/privacybeleid"
       />
-      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white pb-10 md:pb-16">
+      <section className="bg-gradient-to-r from-ink to-ink text-white pb-10 md:pb-16">
         <Breadcrumbs items={[{ label: 'Privacybeleid' }]} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
           <h1 className="text-4xl md:text-5xl font-bold">Privacybeleid</h1>

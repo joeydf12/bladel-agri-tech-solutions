@@ -19,6 +19,10 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['Barlow', 'system-ui', 'sans-serif'],
+				display: ['"Barlow Semi Condensed"', 'Barlow', 'sans-serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -63,6 +67,8 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
+				ink: '#1d2226',
+				steel: '#eef1f2',
 				'agri': {
 					'green': '#c41e3a',
 					'red': '#c41e3a',

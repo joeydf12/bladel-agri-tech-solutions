@@ -21,7 +21,7 @@ const ContactForm = () => {
 
   return (
     <form onSubmit={submit} className="space-y-4 bg-agri-cream rounded-xl p-6">
-      <h3 className="text-2xl font-bold text-agri-green">Stuur een aanvraag</h3>
+      <h3 className="text-2xl font-bold text-ink">Stuur een aanvraag</h3>
       <div><Label htmlFor="naam">Naam</Label><Input id="naam" required value={form.naam} onChange={set('naam')} /></div>
       <div><Label htmlFor="telefoon">Telefoon</Label><Input id="telefoon" type="tel" required value={form.telefoon} onChange={set('telefoon')} /></div>
       <div>

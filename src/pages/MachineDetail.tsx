@@ -51,7 +51,7 @@ const MachineDetail = () => {
           )}
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-agri-green">{m.title}</h1>
+          <h1 className="text-3xl font-bold text-ink">{m.title}</h1>
           <p className="text-2xl font-bold text-agri-red my-3">{priceLabel(m)}</p>
           <dl className="grid grid-cols-2 gap-y-2 mb-6 text-gray-700">
             <dt>Status</dt><dd className="font-semibold">{statusOf(m)}</dd>
@@ -70,7 +70,7 @@ const MachineDetail = () => {
       </div>
       {related.length > 0 && (
         <div className="max-w-6xl mx-auto px-4 pb-12">
-          <h2 className="text-2xl font-bold text-agri-green mb-4">Ook interessant</h2>
+          <h2 className="text-2xl font-bold text-ink mb-4">Ook interessant</h2>
           <div className="grid md:grid-cols-3 gap-6">{related.map((x) => <MachineCard key={x.id} machine={x} />)}</div>
         </div>
       )}

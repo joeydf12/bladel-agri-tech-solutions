@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import Layout from '@/components/Layout';
 import Seo from '@/components/Seo';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import PageHero from '@/components/PageHero';
+import { images } from '@/config/images';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,16 +77,7 @@ const Webshop = () => {
         path="/webshop"
       />
       <div className="min-h-screen bg-gray-50">
-        <div className="bg-gradient-to-r from-agri-green to-agri-red text-white pb-10 md:pb-16">
-          <Breadcrumbs items={[{ label: 'Webshop' }]} />
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14 text-center">
-            <h1 className="text-3xl md:text-6xl font-bold mb-6">Webshop</h1>
-            <p className="text-xl md:text-2xl text-gray-200 max-w-3xl mx-auto">
-              Ons volledige assortiment, met alle informatie die u nodig heeft. Interesse?
-              Bel, mail of kom langs — dan regelen we het samen.
-            </p>
-          </div>
-        </div>
+        <PageHero title="Webshop" intro="Interesse in een product? Mail of kom langs." image={images.spuit} />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
           <div className="bg-white rounded-xl shadow p-4 md:p-6 flex flex-col md:flex-row gap-4">
@@ -180,7 +172,7 @@ const Webshop = () => {
         {/* Contact strip */}
         <div className="bg-white py-16 border-t border-gray-100">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl font-bold text-agri-green mb-6">Interesse in een product?</h2>
+            <h2 className="text-3xl font-bold text-ink mb-6">Interesse in een product?</h2>
             <p className="text-lg text-gray-700 mb-8">
               Onze webshop is een overzicht van wat we aanbieden — bestellen doet u telefonisch,
               per e-mail of gewoon door langs te komen. Zo weet u precies wat u krijgt.

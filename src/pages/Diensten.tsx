@@ -2,7 +2,8 @@
 import { Wrench, Shield, Truck, Settings, Users, Clock } from 'lucide-react';
 import Layout from '../components/Layout';
 import Seo from '@/components/Seo';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import PageHero from '@/components/PageHero';
+import { images } from '@/config/images';
 import { siteConfig, getPhoneHref } from '@/config/site';
 
 const Diensten = () => {
@@ -82,27 +83,13 @@ const Diensten = () => {
         description="Reparatie en onderhoud van tractoren, landbouwmachines, tuin- en parkmachines en APK-keuringen bij VOF van Bladel in Herpt."
         path="/diensten"
       />
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white pb-10 md:pb-16">
-        <Breadcrumbs items={[{ label: 'Diensten' }]} />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
-          <div className="text-center">
-            <h1 className="text-3xl md:text-5xl font-bold mb-6">
-              Onze Diensten
-            </h1>
-            <p className="text-xl max-w-3xl mx-auto">
-              Compleet onderhoud en reparatie voor al uw landbouwmachines,
-              tractoren en voertuigen. Sinds 1983 uw betrouwbare partner.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero title="Diensten" intro="Reparatie, onderhoud en APK onder één dak." image={images.spuit} />
 
       {/* Main Services */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-agri-green mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Hoofddiensten
             </h2>
             <p className="text-lg text-gray-600">
@@ -118,7 +105,7 @@ const Diensten = () => {
                     {service.icon}
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-2xl font-semibold text-agri-green mb-3">
+                    <h3 className="text-2xl font-semibold text-ink mb-3">
                       {service.title}
                     </h3>
                     <p className="text-gray-600 mb-4">
@@ -144,7 +131,7 @@ const Diensten = () => {
       <section className="py-16 bg-agri-cream">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-agri-green mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Aanvullende Diensten
             </h2>
             <p className="text-lg text-gray-600">
@@ -158,7 +145,7 @@ const Diensten = () => {
                 <div className="text-agri-red mb-4">
                   {service.icon}
                 </div>
-                <h3 className="text-xl font-semibold text-agri-green mb-3">
+                <h3 className="text-xl font-semibold text-ink mb-3">
                   {service.title}
                 </h3>
                 <p className="text-gray-600">
@@ -174,7 +161,7 @@ const Diensten = () => {
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-agri-green mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Onze Werkwijze
             </h2>
             <p className="text-lg text-gray-600">
@@ -187,28 +174,28 @@ const Diensten = () => {
               <div className="w-16 h-16 bg-agri-red text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
                 1
               </div>
-              <h3 className="text-lg font-semibold text-agri-green mb-2">Contact</h3>
+              <h3 className="text-lg font-semibold text-ink mb-2">Contact</h3>
               <p className="text-gray-600">Neem contact op voor een afspraak of spoedgeval</p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-agri-red text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
                 2
               </div>
-              <h3 className="text-lg font-semibold text-agri-green mb-2">Diagnose</h3>
+              <h3 className="text-lg font-semibold text-ink mb-2">Diagnose</h3>
               <p className="text-gray-600">Grondige inspectie en diagnose van het probleem</p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-agri-red text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
                 3
               </div>
-              <h3 className="text-lg font-semibold text-agri-green mb-2">Offerte</h3>
+              <h3 className="text-lg font-semibold text-ink mb-2">Offerte</h3>
               <p className="text-gray-600">Duidelijke offerte met transparante prijzen</p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-agri-red text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
                 4
               </div>
-              <h3 className="text-lg font-semibold text-agri-green mb-2">Uitvoering</h3>
+              <h3 className="text-lg font-semibold text-ink mb-2">Uitvoering</h3>
               <p className="text-gray-600">Professionele reparatie met kwaliteitsonderdelen</p>
             </div>
           </div>

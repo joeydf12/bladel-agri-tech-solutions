@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import Layout from '@/components/Layout';
 import Seo from '@/components/Seo';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import PageHero from '@/components/PageHero';
+import { images } from '@/config/images';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -113,20 +114,12 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
         path={cars ? '/garage/autos' : '/tractoren-te-koop'}
       />
       <div className="min-h-screen bg-gray-50">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-agri-green to-agri-red text-white py-10 md:pb-10 md:pb-16">
-          <Breadcrumbs items={[{ label: cars ? "Auto's te koop" : 'Machines te koop' }]} />
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
-            <div className="text-center">
-              <h1 className="text-3xl md:text-6xl font-bold mb-6">
-                {cars ? "Auto's te koop" : 'Machines te koop'}
-              </h1>
-              <p className="text-xl md:text-2xl text-gray-200 max-w-3xl mx-auto">
-                {cars ? "Auto's uit ons eigen aanbod." : 'Tractoren en werktuigen uit ons eigen aanbod.'}
-              </p>
-            </div>
-          </div>
-        </div>
+        <PageHero
+          title={cars ? "Auto's te koop" : 'Machines te koop'}
+          crumb={cars ? "Auto's te koop" : 'Machines te koop'}
+          intro={cars ? "Auto's uit ons eigen aanbod." : 'Tractoren en werktuigen uit ons eigen aanbod.'}
+          image={cars ? images.werkplaats : images.oogst}
+        />
 
         {/* Filters */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
@@ -241,7 +234,7 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
         {/* Contact Section */}
         <div className="bg-white py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl font-bold text-agri-green mb-6">
+            <h2 className="text-3xl font-bold text-ink mb-6">
               Interesse {cars ? ' in een van onze auto\'s?' : ' in een van onze machines?'}
             </h2>
             <p className="text-lg text-gray-700 mb-8">

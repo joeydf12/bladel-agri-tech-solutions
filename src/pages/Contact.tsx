@@ -5,7 +5,8 @@ import ContactForm from '@/components/ContactForm';
 import OpenStatus from '@/components/OpenStatus';
 import { routeHref } from '@/lib/contact';
 import Seo from '@/components/Seo';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import PageHero from '@/components/PageHero';
+import { images } from '@/config/images';
 import { siteConfig, getPhoneHref } from '@/config/site';
 
 const Contact = () => {
@@ -16,20 +17,7 @@ const Contact = () => {
         description="Neem contact op met VOF van Bladel in Herpt voor reparatie, onderhoud, APK-keuringen of vragen over tractoren en landbouwmachines."
         path="/contact"
       />
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-agri-green to-agri-brown text-white pb-10 md:pb-16">
-        <Breadcrumbs items={[{ label: 'Contact' }]} />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
-          <div className="text-center">
-            <h1 className="text-3xl md:text-5xl font-bold mb-6">
-              Contact
-            </h1>
-            <p className="text-xl max-w-3xl mx-auto">
-              Bel, mail of kom langs — we helpen u graag persoonlijk verder.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero title="Contact" intro="Mail of kom langs in Herpt." image={images.hooi} />
 
       {/* Direct contact options */}
       <section className="py-16 bg-white">
@@ -40,7 +28,7 @@ const Contact = () => {
               className={`block text-center bg-agri-cream rounded-xl p-8 transition-shadow ${siteConfig.contact.phone ? 'hover:shadow-xl' : 'opacity-70 cursor-not-allowed'}`}
             >
               <Phone className="h-10 w-10 text-agri-red mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-agri-green mb-2">Bel ons</h2>
+              <h2 className="text-xl font-bold text-ink mb-2">Bel ons</h2>
               <p className="text-gray-600">
                 {siteConfig.contact.phone || siteConfig.contact.phoneDisplay}
               </p>
@@ -51,13 +39,13 @@ const Contact = () => {
               className="block text-center bg-agri-cream rounded-xl p-8 hover:shadow-xl transition-shadow"
             >
               <Mail className="h-10 w-10 text-agri-red mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-agri-green mb-2">Mail ons</h2>
+              <h2 className="text-xl font-bold text-ink mb-2">Mail ons</h2>
               <p className="text-gray-600">{siteConfig.contact.email}</p>
             </a>
 
             <div className="text-center bg-agri-cream rounded-xl p-8">
               <MapPin className="h-10 w-10 text-agri-red mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-agri-green mb-2">Kom langs</h2>
+              <h2 className="text-xl font-bold text-ink mb-2">Kom langs</h2>
               <p className="text-gray-600">
                 {siteConfig.address.street}<br />
                 {siteConfig.address.postalCode} {siteConfig.address.city}
@@ -68,7 +56,7 @@ const Contact = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Contact Information */}
             <div>
-              <h2 className="text-3xl font-bold text-agri-green mb-8">
+              <h2 className="text-3xl font-bold text-ink mb-8">
                 Contactgegevens
               </h2>
 
@@ -76,7 +64,7 @@ const Contact = () => {
                 <div className="flex items-start space-x-4">
                   <MapPin className="h-6 w-6 text-agri-red mt-1" />
                   <div>
-                    <h3 className="font-semibold text-agri-green">Adres</h3>
+                    <h3 className="font-semibold text-ink">Adres</h3>
                     <p className="text-gray-600">
                       {siteConfig.address.street}<br />
                       {siteConfig.address.postalCode} {siteConfig.address.city}<br />
@@ -88,7 +76,7 @@ const Contact = () => {
                 <div className="flex items-start space-x-4">
                   <Phone className="h-6 w-6 text-agri-red mt-1" />
                   <div>
-                    <h3 className="font-semibold text-agri-green">Telefoon</h3>
+                    <h3 className="font-semibold text-ink">Telefoon</h3>
                     <p className="text-gray-600">
                       Algemeen: {siteConfig.contact.phone || siteConfig.contact.phoneDisplay}<br />
                       Spoed (24/7): {siteConfig.contact.emergencyPhone || siteConfig.contact.emergencyPhoneDisplay}
@@ -99,7 +87,7 @@ const Contact = () => {
                 <div className="flex items-start space-x-4">
                   <Mail className="h-6 w-6 text-agri-red mt-1" />
                   <div>
-                    <h3 className="font-semibold text-agri-green">Email</h3>
+                    <h3 className="font-semibold text-ink">Email</h3>
                     <p className="text-gray-600">
                       {siteConfig.contact.email}<br />
                       {siteConfig.contact.serviceEmail}
@@ -110,7 +98,7 @@ const Contact = () => {
                 <div className="flex items-start space-x-4">
                   <Clock className="h-6 w-6 text-agri-red mt-1" />
                   <div>
-                    <h3 className="font-semibold text-agri-green">Openingstijden</h3>
+                    <h3 className="font-semibold text-ink">Openingstijden</h3>
                     <div className="text-gray-600">
                       <p>Maandag - Vrijdag: {siteConfig.hours.weekdays}</p>
                       <p>Zaterdag: {siteConfig.hours.saturday}</p>
@@ -123,7 +111,7 @@ const Contact = () => {
 
               {/* Company Info */}
               <div className="mt-8 p-6 bg-agri-cream rounded-lg">
-                <h3 className="font-semibold text-agri-green mb-3">Bedrijfsgegevens</h3>
+                <h3 className="font-semibold text-ink mb-3">Bedrijfsgegevens</h3>
                 <div className="text-gray-600 space-y-1">
                   <p>{siteConfig.name}</p>
                   <p>KvK: {siteConfig.legal.kvk || 'volgt'}</p>
