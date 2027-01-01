@@ -119,7 +119,7 @@ const Admin = () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const { data: isAdmin } = await (supabase.rpc as any)('is_vofvb_admin');
         if (!isAdmin) {
-            await supabase.auth.signOut();
+            await supabase.auth.signOut({ scope: 'local' });
             toast({ title: 'Geen toegang', description: 'Dit account is geen beheerder van deze website.', variant: 'destructive' });
             return;
         }
@@ -140,7 +140,7 @@ const Admin = () => {
     };
 
     const handleLogout = async () => {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         setIsAuthenticated(false);
         navigate('/admin');
     };
@@ -441,7 +441,7 @@ const Admin = () => {
                                                 <strong>Prijs:</strong>{' '}
                                                 {product.price_on_request || product.price === null
                                                     ? 'Op aanvraag'
-                                                    : `€${product.price.toLocaleString()}`}
+                                                    : new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(product.price)}
                                             </p>
                                             {product.is_featured && <p className="text-agri-red font-semibold text-sm">Uitgelicht</p>}
                                             <div className="flex space-x-2 mt-4">
