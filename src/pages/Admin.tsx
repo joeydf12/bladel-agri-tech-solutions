@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Edit, Trash2, Plus, Tractor as TractorIcon, Package } from 'lucide-react';
 import { CATEGORIES } from '@/lib/stock';
 import ImageUploadField from '@/components/ImageUploadField';
+import PhotoManager from '@/components/PhotoManager';
 
 interface Tractor {
     id: string;
@@ -87,6 +88,7 @@ const Admin = () => {
 
     const [saving, setSaving] = useState(false);
     const [search, setSearch] = useState('');
+    const [uploading, setUploading] = useState(false);
 
     // Tractoren
     const [tractors, setTractors] = useState<Tractor[]>([]);
@@ -210,7 +212,7 @@ const Admin = () => {
                 category: editingTractor.category || null,
                 price_on_request: editingTractor.price_on_request ?? false,
                 vat_note: editingTractor.vat_note || null,
-                image_urls: (editingTractor.image_urls ?? []).map((u) => u.trim()).filter(Boolean),
+                image_urls: editingTractor.image_urls ?? [],
             }),
         };
 
@@ -458,7 +460,7 @@ const Admin = () => {
 
             {/* ---------- Tractor dialoog ---------- */}
             <Dialog open={isTractorDialogOpen} onOpenChange={setIsTractorDialogOpen}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent onInteractOutside={(e) => e.preventDefault()} className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{editingTractor?.id ? 'Bewerken' : 'Nieuwe machine of auto'}</DialogTitle>
                     </DialogHeader>
@@ -498,11 +500,14 @@ const Admin = () => {
                             </div>
                         </div>
 
-                        <ImageUploadField
-                            label="Afbeelding"
-                            value={editingTractor?.image_url || ''}
-                            folder="tractors"
-                            onChange={(url) => setEditingTractor((p) => p ? { ...p, image_url: url } : null)}
+                        <PhotoManager
+                            photos={[editingTractor?.image_url, ...(editingTractor?.image_urls ?? [])].filter(Boolean) as string[]}
+                            onBusy={setUploading}
+                            onChange={(update) => setEditingTractor((p) => {
+                                if (!p) return null;
+                                const [first = '', ...rest] = update([p.image_url, ...(p.image_urls ?? [])].filter(Boolean) as string[]);
+                                return { ...p, image_url: first, image_urls: rest };
+                            })}
                         />
 
                         {extended ? (
@@ -521,16 +526,6 @@ const Admin = () => {
                                         <option>excl. btw</option>
                                         <option>incl. btw</option>
                                     </select>
-                                </div>
-                                <div className="col-span-2">
-                                    <ImageUploadField
-                                        label="Extra foto toevoegen"
-                                        value=""
-                                        folder="tractors"
-                                        onChange={(url) => url.startsWith('http') && setEditingTractor((p) => p ? { ...p, image_urls: [...(p.image_urls ?? []), url] } : null)}
-                                    />
-                                    <Label htmlFor="image_urls">Extra foto's (één link per regel)</Label>
-                                    <Textarea id="image_urls" value={(editingTractor?.image_urls ?? []).join('\n')} onChange={(e) => setEditingTractor((p) => p ? { ...p, image_urls: e.target.value.split('\n') } : null)} />
                                 </div>
                                 <label className="flex items-center space-x-2">
                                     <input type="checkbox" checked={editingTractor?.is_reserved || false} onChange={(e) => setEditingTractor((p) => p ? { ...p, is_reserved: e.target.checked } : null)} />
@@ -565,7 +560,7 @@ const Admin = () => {
                         </div>
                         <div className="flex justify-end space-x-2">
                             <Button type="button" variant="outline" onClick={() => setIsTractorDialogOpen(false)}>Annuleren</Button>
-                            <Button type="submit" disabled={saving}>{editingTractor?.id ? 'Opslaan' : 'Toevoegen'}</Button>
+                            <Button type="submit" disabled={saving || uploading}>{editingTractor?.id ? 'Opslaan' : 'Toevoegen'}</Button>
                         </div>
                     </form>
                 </DialogContent>
@@ -573,7 +568,7 @@ const Admin = () => {
 
             {/* ---------- Product dialoog ---------- */}
             <Dialog open={isProductDialogOpen} onOpenChange={setIsProductDialogOpen}>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent onInteractOutside={(e) => e.preventDefault()} className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{editingProduct?.id ? 'Product Bewerken' : 'Nieuw Product'}</DialogTitle>
                     </DialogHeader>

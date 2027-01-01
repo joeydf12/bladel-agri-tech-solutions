@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import Layout from '@/components/Layout';
@@ -17,7 +17,14 @@ const MachineDetail = () => {
   const { data, isLoading, error } = useStock();
   const [photo, setPhoto] = useState(0);
   const [shared, setShared] = useState(false);
+  const touchX = useRef<number | null>(null);
   const m = data?.find((x) => x.id === id);
+
+  // Via 'Ook interessant' naar een andere machine: weer bij de eerste foto beginnen
+  useEffect(() => {
+    setPhoto(0);
+    setShared(false);
+  }, [id]);
 
   if (!m) {
     return (
@@ -71,12 +78,21 @@ const MachineDetail = () => {
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12 grid lg:grid-cols-[3fr_2fr] gap-8 lg:gap-12">
         <div>
-          <div className="relative">
+          <div
+            className="relative"
+            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              const moved = touchX.current === null ? 0 : e.changedTouches[0].clientX - touchX.current;
+              if (photos.length > 1 && Math.abs(moved) > 40) step(moved < 0 ? 1 : -1);
+              touchX.current = null;
+            }}
+          >
             <Photo src={photos[index]} alt={name} eager sizes="(min-width: 1024px) 60vw, 100vw" className="w-full aspect-[4/3] object-cover rounded-2xl" />
             {photos.length > 1 && (
               <>
                 <button onClick={() => step(-1)} aria-label="Vorige foto" className={`${arrow} left-3`}><ChevronLeft /></button>
                 <button onClick={() => step(1)} aria-label="Volgende foto" className={`${arrow} right-3`}><ChevronRight /></button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-ink/80 text-white text-sm px-3 py-1">{index + 1} / {photos.length}</span>
               </>
             )}
           </div>
