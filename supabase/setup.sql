@@ -1,13 +1,13 @@
--- Volledige opzet voor een LEEG Supabase-project (SQL Editor: plakken en Run).
+-- Opzet van de website-tabellen (SQL Editor: plakken en Run; tabellen mogen nog niet bestaan).
 -- Maak daarna een gebruiker aan (Authentication > Users > Add user) en voer uit:
---   insert into public.admins select id from auth.users where email = 'JOUW-EMAIL';
+--   insert into public.vofvb_admins select id from auth.users where email = 'JOUW-EMAIL';
 
-create table public.admins (user_id uuid primary key references auth.users(id) on delete cascade);
-alter table public.admins enable row level security;
+create table public.vofvb_admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.vofvb_admins enable row level security;
 
-create function public.is_admin() returns boolean
+create function public.is_vofvb_admin() returns boolean
 language sql stable security definer set search_path = '' as
-$$ select exists (select 1 from public.admins where user_id = auth.uid()) $$;
+$$ select exists (select 1 from public.vofvb_admins where user_id = auth.uid()) $$;
 
 create table public.tractors (
   id uuid primary key default gen_random_uuid(),
@@ -63,15 +63,15 @@ alter table public.tractors enable row level security;
 alter table public.products enable row level security;
 create policy "lezen" on public.tractors for select using (true);
 create policy "lezen" on public.products for select using (true);
-create policy "beheer" on public.tractors for all to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "beheer" on public.products for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "beheer" on public.tractors for all to authenticated using (public.is_vofvb_admin()) with check (public.is_vofvb_admin());
+create policy "beheer" on public.products for all to authenticated using (public.is_vofvb_admin()) with check (public.is_vofvb_admin());
 grant select on public.tractors, public.products to anon, authenticated;
 grant insert, update, delete on public.tractors, public.products to authenticated;
 
 -- Foto's
 insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do nothing;
 create policy "media beheer" on storage.objects for all to authenticated
-  using (bucket_id = 'media' and public.is_admin()) with check (bucket_id = 'media' and public.is_admin());
+  using (bucket_id = 'media' and public.is_vofvb_admin()) with check (bucket_id = 'media' and public.is_vofvb_admin());
 
 -- Testproducten (verwijder later: titel/naam begint met TEST)
 insert into public.tractors (title, brand, model, year, hours, price, category, image_url, is_featured, is_reserved, is_sold, price_on_request, vat_note, description) values

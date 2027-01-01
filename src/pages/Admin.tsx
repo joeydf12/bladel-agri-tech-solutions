@@ -105,13 +105,20 @@ const Admin = () => {
 
     const checkAuth = async () => {
         const { data: { session } } = await supabase.auth.getSession();
-        setIsAuthenticated(!!session);
-        if (!session) {
-            navigate('/admin');
-        } else {
-            fetchTractors();
-            fetchProducts();
+        if (session) await openPanel();
+    };
+
+    const openPanel = async () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data: isAdmin } = await (supabase.rpc as any)('is_vofvb_admin');
+        if (!isAdmin) {
+            await supabase.auth.signOut();
+            toast({ title: 'Geen toegang', description: 'Dit account is geen beheerder van deze website.', variant: 'destructive' });
+            return;
         }
+        setIsAuthenticated(true);
+        fetchTractors();
+        fetchProducts();
     };
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -121,9 +128,7 @@ const Admin = () => {
         if (error) {
             toast({ title: 'Login mislukt', description: error.message, variant: 'destructive' });
         } else {
-            setIsAuthenticated(true);
-            fetchTractors();
-            fetchProducts();
+            await openPanel();
         }
     };
 
