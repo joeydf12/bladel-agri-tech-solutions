@@ -344,10 +344,10 @@ const Admin = () => {
 
             <Tabs defaultValue="tractors">
                 <TabsList className="mb-8">
-                    <TabsTrigger value="tractors" className="flex items-center gap-2">
+                    <TabsTrigger value="tractors" className="flex items-center gap-2 text-gray-700">
                         <TractorIcon className="h-4 w-4" /> Machines en auto's
                     </TabsTrigger>
-                    <TabsTrigger value="products" className="flex items-center gap-2">
+                    <TabsTrigger value="products" className="flex items-center gap-2 text-gray-700">
                         <Package className="h-4 w-4" /> Webshop
                     </TabsTrigger>
                 </TabsList>
@@ -397,7 +397,7 @@ const Admin = () => {
                                                 <Button variant="outline" size="sm" onClick={() => { setEditingTractor(tractor); setIsTractorDialogOpen(true); }}>
                                                     <Edit className="h-4 w-4 mr-2" /> Bewerken
                                                 </Button>
-                                                <Button variant="destructive" size="sm" onClick={() => handleDeleteTractor(tractor.id)}>
+                                                <Button variant="destructive" size="sm" className="bg-red-700 hover:bg-red-800" onClick={() => handleDeleteTractor(tractor.id)}>
                                                     <Trash2 className="h-4 w-4 mr-2" /> Verwijderen
                                                 </Button>
                                             </div>
@@ -445,7 +445,7 @@ const Admin = () => {
                                                 <Button variant="outline" size="sm" onClick={() => { setEditingProduct(product); setIsProductDialogOpen(true); }}>
                                                     <Edit className="h-4 w-4 mr-2" /> Bewerken
                                                 </Button>
-                                                <Button variant="destructive" size="sm" onClick={() => handleDeleteProduct(product.id)}>
+                                                <Button variant="destructive" size="sm" className="bg-red-700 hover:bg-red-800" onClick={() => handleDeleteProduct(product.id)}>
                                                     <Trash2 className="h-4 w-4 mr-2" /> Verwijderen
                                                 </Button>
                                             </div>
@@ -573,7 +573,7 @@ const Admin = () => {
                         <DialogTitle>{editingProduct?.id ? 'Product Bewerken' : 'Nieuw Product'}</DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handleSaveProduct} className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid sm:grid-cols-2 gap-4">
                             <div>
                                 <Label htmlFor="name">Naam</Label>
                                 <Input id="name" value={editingProduct?.name || ''} onChange={(e) => setEditingProduct((p) => p ? { ...p, name: e.target.value } : null)} required />
