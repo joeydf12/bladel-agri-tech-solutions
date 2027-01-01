@@ -3,14 +3,13 @@ import Layout from '@/components/Layout';
 import Seo from '@/components/Seo';
 import PageHero from '@/components/PageHero';
 import { images } from '@/config/images';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import Photo from '@/components/Photo';
+import ContactButtons from '@/components/ContactButtons';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Phone, Mail, MapPin, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { siteConfig, getPhoneHref } from '@/config/site';
 
 interface Product {
   id: string;
@@ -32,12 +31,14 @@ const formatPrice = (price: number) =>
     maximumFractionDigits: 2,
   }).format(price);
 
+const priceText = (p: Product) => (p.price_on_request || p.price === null ? 'Prijs op aanvraag' : formatPrice(p.price));
+
 const Webshop = () => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [selected, setSelected] = useState<Product | null>(null);
 
-  const { data: products, isLoading } = useQuery({
+  const { data: products, isLoading, error } = useQuery({
     queryKey: ['products'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -76,169 +77,79 @@ const Webshop = () => {
         description="Bekijk het assortiment van VOF van Bladel: onderdelen, accessoires en machines. Interesse? Bel, mail of kom langs."
         path="/webshop"
       />
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         <PageHero title="Webshop" intro="Interesse in een product? Mail of kom langs." image={images.spuit} />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-          <div className="bg-white rounded-xl shadow p-4 md:p-6 flex flex-col md:flex-row gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+          <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Zoek een product..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+              <Input type="search" aria-label="Zoek een product" placeholder="Zoek een product" value={search}
+                onChange={(e) => setSearch(e.target.value)} className="pl-9 h-12 text-base" />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setCategory('all')}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${category === 'all' ? 'bg-agri-green text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-              >
-                Alles
-              </button>
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setCategory(c)}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${category === c ? 'bg-agri-green text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                >
-                  {c}
+            <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categorie">
+              {['all', ...categories].map((c) => (
+                <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c}
+                  className={`shrink-0 px-5 h-12 rounded-full font-semibold border ${category === c ? 'bg-ink border-ink text-white' : 'bg-white border-gray-300 text-ink'}`}>
+                  {c === 'all' ? 'Alles' : c}
                 </button>
               ))}
             </div>
           </div>
-        </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          {isLoading ? (
-            <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-agri-green"></div>
-            </div>
-          ) : filtered.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filtered.map((product) => (
-                <Card
-                  key={product.id}
-                  onClick={() => setSelected(product)}
-                  className="cursor-pointer hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 bg-white border-2 border-gray-200 hover:border-agri-red"
-                >
-                  <CardHeader className="p-0">
-                    <div className="relative">
-                      <img
-                        src={product.image_url || '/placeholder.svg'}
-                        alt={product.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-48 object-cover rounded-t-lg"
-                      />
-                      <div className="absolute top-4 right-4 bg-agri-red text-white px-3 py-1 rounded-full font-bold">
-                        {product.price_on_request || product.price === null
-                          ? 'Op aanvraag'
-                          : formatPrice(product.price)}
-                      </div>
-                      {product.is_featured && (
-                        <div className="absolute top-4 left-4 bg-yellow-500 text-white px-3 py-1 rounded-full font-bold text-sm">
-                          Uitgelicht
-                        </div>
-                      )}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <span className="inline-block text-xs font-semibold text-agri-green bg-agri-cream px-2 py-1 rounded-full mb-2">
-                      {product.category}
-                    </span>
-                    <CardTitle className="text-xl font-bold text-agri-green mb-3">{product.name}</CardTitle>
-                    {product.description && (
-                      <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">{product.description}</p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-16">
-              <p className="text-xl text-gray-600 mb-4">
-                {products && products.length === 0
-                  ? 'Het assortiment wordt binnenkort aangevuld.'
-                  : 'Geen producten gevonden voor deze zoekopdracht.'}
+          <div className="mt-8">
+            {isLoading ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Producten laden">
+                {[0, 1, 2].map((i) => <div key={i} className="h-72 rounded-2xl bg-steel animate-pulse" />)}
+              </div>
+            ) : error ? (
+              <p className="py-12 text-lg">De producten konden niet worden geladen. Controleer uw internet en laad de pagina opnieuw.</p>
+            ) : filtered.length > 0 ? (
+              <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filtered.map((product) => (
+                  <li key={product.id}>
+                    <button onClick={() => setSelected(product)} className="h-full w-full text-left rounded-2xl overflow-hidden border border-gray-200 bg-white hover:border-ink flex flex-col">
+                      <Photo src={product.image_url} alt="" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full aspect-[4/3] object-cover" />
+                      <span className="block p-5">
+                        <span className="block text-sm text-gray-600">{product.category}{product.is_featured ? ', uitgelicht' : ''}</span>
+                        <span className="block font-display text-2xl font-bold">{product.name}</span>
+                        <span className="block text-lg font-bold text-agri-red">{priceText(product)}</span>
+                        {product.description && <span className="block text-gray-700 mt-1 line-clamp-2">{product.description}</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-12 text-lg text-gray-600">
+                {products && products.length === 0 ? 'Het assortiment wordt binnenkort aangevuld.' : 'Geen producten gevonden voor deze zoekopdracht.'}
               </p>
-            </div>
-          )}
-        </div>
-
-        {/* Contact strip */}
-        <div className="bg-white py-16 border-t border-gray-100">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl font-bold text-ink mb-6">Interesse in een product?</h2>
-            <p className="text-lg text-gray-700 mb-8">
-              Onze webshop is een overzicht van wat we aanbieden — bestellen doet u telefonisch,
-              per e-mail of gewoon door langs te komen. Zo weet u precies wat u krijgt.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {siteConfig.contact.phone ? (
-                <a href={getPhoneHref(siteConfig.contact.phone)}>
-                  <Button size="lg" className="bg-agri-red hover:bg-agri-red/90 text-white font-semibold">
-                    <Phone className="h-4 w-4 mr-2" /> Bel ons
-                  </Button>
-                </a>
-              ) : (
-                <Button size="lg" disabled className="bg-agri-red/50 text-white font-semibold">
-                  Telefoonnummer volgt
-                </Button>
-              )}
-              <a href={`mailto:${siteConfig.contact.email}`}>
-                <Button size="lg" variant="outline" className="border-agri-red text-agri-red hover:bg-agri-red hover:text-white">
-                  <Mail className="h-4 w-4 mr-2" /> Mail ons
-                </Button>
-              </a>
-            </div>
+            )}
           </div>
         </div>
+
+        <section className="bg-steel py-12 md:py-16">
+          <div className="max-w-3xl mx-auto px-4">
+            <h2 className="text-3xl font-bold mb-3">Bestellen</h2>
+            <p className="text-lg text-gray-700 mb-6">Online afrekenen kan niet. Mail ons of kom langs, dan leggen we het voor u klaar.</p>
+            <ContactButtons message="Hallo, ik wil graag iets bestellen: " />
+          </div>
+        </section>
       </div>
 
       {/* Detail dialoog */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
           {selected && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-agri-green">{selected.name}</DialogTitle>
+                <DialogTitle className="font-display text-2xl">{selected.name}</DialogTitle>
               </DialogHeader>
-              <img
-                src={selected.image_url || '/placeholder.svg'}
-                alt={selected.name}
-                className="w-full h-56 object-cover rounded-lg mb-4"
-              />
-              <span className="inline-block w-fit text-xs font-semibold text-agri-green bg-agri-cream px-2 py-1 rounded-full mb-3">
-                {selected.category}
-              </span>
-              <p className="text-2xl font-bold text-agri-red mb-3">
-                {selected.price_on_request || selected.price === null
-                  ? 'Prijs op aanvraag'
-                  : formatPrice(selected.price)}
-              </p>
-              {selected.description && <p className="text-gray-700 mb-6">{selected.description}</p>}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {siteConfig.contact.phone && (
-                  <a href={getPhoneHref(siteConfig.contact.phone)}>
-                    <Button className="w-full bg-agri-red hover:bg-agri-red/90 text-white">
-                      <Phone className="h-4 w-4 mr-2" /> Bellen
-                    </Button>
-                  </a>
-                )}
-                <a href={`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent('Vraag over ' + selected.name)}`}>
-                  <Button variant="outline" className="w-full border-agri-red text-agri-red hover:bg-agri-red hover:text-white">
-                    <Mail className="h-4 w-4 mr-2" /> Mailen
-                  </Button>
-                </a>
-                <span className="flex items-center justify-center text-sm text-gray-500 gap-1">
-                  <MapPin className="h-4 w-4" /> Of kom langs
-                </span>
-              </div>
+              <Photo src={selected.image_url} alt={selected.name} sizes="512px" className="w-full aspect-[4/3] object-cover rounded-xl" />
+              <p className="text-sm text-gray-600">{selected.category}</p>
+              <p className="text-2xl font-bold text-agri-red">{priceText(selected)}</p>
+              {selected.description && <p className="text-gray-700">{selected.description}</p>}
+              <ContactButtons message={`Hallo, ik heb interesse in: ${selected.name}.`} />
             </>
           )}
         </DialogContent>

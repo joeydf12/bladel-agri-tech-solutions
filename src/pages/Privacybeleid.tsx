@@ -62,8 +62,14 @@ const Privacybeleid = () => {
           <h2>Cookies</h2>
           <p>
             Deze website gebruikt functionele cookies die nodig zijn om de site goed te laten werken.
-            Alleen met uw toestemming (via de cookiebanner) plaatsen wij daarnaast analytische cookies
-            om te zien hoe bezoekers de website gebruiken, zodat wij deze kunnen verbeteren.
+            Gebruiken we statistieken, dan vragen we daar eerst toestemming voor via een melding
+            onderaan de pagina. Zonder uw toestemming plaatsen we geen analytische cookies.
+          </p>
+
+          <h2>Foto's van derden</h2>
+          <p>
+            Sommige sfeerfoto's worden geladen van Unsplash. Uw browser maakt daarvoor verbinding met hun server,
+            die daarbij onder meer uw IP-adres ontvangt.
           </p>
 
           <h2>Delen met derden</h2>

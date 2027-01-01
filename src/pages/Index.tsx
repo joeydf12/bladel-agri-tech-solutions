@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import Seo from '@/components/Seo';
 import ContactButtons from '@/components/ContactButtons';
 import OpenStatus from '@/components/OpenStatus';
+import Photo from '@/components/Photo';
 import MachineCard from '@/components/MachineCard';
 import { useStock } from '@/hooks/use-stock';
 import { services } from '@/data/services';
@@ -44,7 +45,7 @@ const Index = () => {
               { title: 'Autogarage', text: 'APK, onderhoud en reparatie', to: '/garage', img: images.werkplaats },
             ].map((d) => (
               <Link key={d.title} to={d.to} className="group relative block h-56 md:h-96 overflow-hidden rounded-t-2xl">
-                <img src={d.img} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
+                <Photo src={d.img} alt="" eager className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 md:p-7 border-b-8 border-agri-red">
                   <h2 className="text-3xl md:text-4xl font-bold flex items-center gap-3">{d.title}<ArrowRight className="h-7 w-7" /></h2>
@@ -58,7 +59,7 @@ const Index = () => {
 
       <section className="py-14 md:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 items-center">
-          <img src={images.spuit} alt="Tractor met veldspuit aan het werk" loading="lazy" className="w-full h-64 lg:h-[420px] object-cover object-bottom rounded-2xl" />
+          <Photo src={images.spuit} alt="Tractor met veldspuit aan het werk" className="w-full h-64 lg:h-[420px] object-cover object-bottom rounded-2xl" />
           <div>
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Waarmee kunnen we helpen?</h2>
             <ul className="divide-y divide-gray-200 border-y border-gray-200">

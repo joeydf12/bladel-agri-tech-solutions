@@ -20,15 +20,15 @@ const ContactForm = () => {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 bg-agri-cream rounded-xl p-6">
-      <h3 className="text-2xl font-bold text-ink">Stuur een aanvraag</h3>
-      <div><Label htmlFor="naam">Naam</Label><Input id="naam" required value={form.naam} onChange={set('naam')} /></div>
-      <div><Label htmlFor="telefoon">Telefoon</Label><Input id="telefoon" type="tel" required value={form.telefoon} onChange={set('telefoon')} /></div>
+    <form onSubmit={submit} className="space-y-4 bg-steel rounded-2xl p-6">
+      <h2 className="text-2xl font-bold text-ink">Stuur een aanvraag</h2>
+      <div><Label htmlFor="naam">Naam</Label><Input id="naam" autoComplete="name" className="h-12 text-base" required value={form.naam} onChange={set('naam')} /></div>
+      <div><Label htmlFor="telefoon">Telefoon</Label><Input id="telefoon" type="tel" autoComplete="tel" className="h-12 text-base" required value={form.telefoon} onChange={set('telefoon')} /></div>
       <div>
         <Label htmlFor="bericht">Waar gaat het om? (machine of auto)</Label>
-        <Textarea id="bericht" required rows={4} value={form.bericht} onChange={set('bericht')} />
+        <Textarea id="bericht" className="text-base" required rows={4} value={form.bericht} onChange={set('bericht')} />
       </div>
-      <Button type="submit" className="w-full bg-agri-red hover:bg-red-700 text-white">
+      <Button type="submit" className="w-full h-12 text-base bg-agri-red hover:bg-red-700 text-white">
         {viaWhatsapp ? 'Verstuur via WhatsApp' : 'Verstuur via e-mail'}
       </Button>
       <p className="text-sm text-gray-600">Uw bericht wordt klaargezet; u verstuurt het zelf. Een foto kunt u daar toevoegen.</p>

@@ -7,7 +7,8 @@ const CookieConsent = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setVisible(getConsent() === null);
+    // Zonder statistieken zijn er geen keuzecookies en is een melding niet nodig.
+    setVisible(Boolean(import.meta.env.VITE_GA_MEASUREMENT_ID) && getConsent() === null);
   }, []);
 
   if (!visible) return null;
@@ -21,10 +22,10 @@ const CookieConsent = () => {
     <div
       role="dialog"
       aria-label="Cookiemelding"
-      className="fixed bottom-0 inset-x-0 z-[100] bg-agri-green text-white shadow-2xl border-t-4 border-agri-red"
+      className="fixed bottom-3 inset-x-3 md:left-auto md:max-w-md z-[100] rounded-2xl bg-ink text-white shadow-2xl"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 md:py-5 flex flex-col md:flex-row items-center gap-3 md:gap-4">
-        <p className="text-xs md:text-base flex-1 text-center md:text-left">
+      <div className="p-4 flex flex-col gap-3">
+        <p className="text-sm">
           Wij gebruiken alleen cookies die nodig zijn om de website te laten werken, en optioneel
           analytische cookies om te zien hoe de site gebruikt wordt. Lees meer in ons{' '}
           <Link to="/privacybeleid" className="underline font-semibold">
@@ -35,7 +36,7 @@ const CookieConsent = () => {
         <div className="flex gap-3 flex-shrink-0">
           <Button
             variant="outline"
-            className="bg-transparent border-white text-white hover:bg-white hover:text-agri-green"
+            className="bg-transparent border-white text-white hover:bg-white hover:text-ink"
             onClick={() => handleChoice(false)}
           >
             Weigeren

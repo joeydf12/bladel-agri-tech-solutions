@@ -13,9 +13,11 @@ const loadGoogleAnalytics = () => {
   document.head.appendChild(script);
 
   window.dataLayer = window.dataLayer || [];
+  // gtag.js verwerkt alleen het arguments-object, geen gewone array.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function gtag(...args: any[]) {
-    window.dataLayer.push(args);
+  function gtag(..._args: any[]) {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer.push(arguments);
   }
   gtag('js', new Date());
   gtag('config', GA_MEASUREMENT_ID);

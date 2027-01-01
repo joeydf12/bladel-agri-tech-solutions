@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { setSide, sideFor } from '@/lib/side';
@@ -6,6 +6,13 @@ import { setSide, sideFor } from '@/lib/side';
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+
+  useEffect(() => { setIsOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const side = sideFor(location.pathname);
   const home = side === 'garage' ? '/garage' : '/';
@@ -67,6 +74,7 @@ const Navigation = () => {
               <Link
                 key={item.name}
                 to={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
                 className={`px-3 py-2 text-base whitespace-nowrap font-semibold rounded-lg transition-all duration-200 ${isActive(item.href)
                   ? 'text-agri-red'
                   : 'text-ink hover:text-agri-red'
