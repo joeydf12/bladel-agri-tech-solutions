@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
+import { Toaster } from '@/components/ui/toaster';
 import { Edit, Trash2, Plus, Tractor as TractorIcon, Package } from 'lucide-react';
 import { CATEGORIES } from '@/lib/stock';
 import ImageUploadField from '@/components/ImageUploadField';
@@ -309,6 +310,7 @@ const Admin = () => {
     if (!isAuthenticated) {
         return (
             <>
+            <Toaster />
             <Helmet><title>Beheer | VOF van Bladel</title><meta name="robots" content="noindex" /></Helmet>
             <main className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
                 <Card className="w-full max-w-md">
@@ -337,6 +339,7 @@ const Admin = () => {
 
     return (
         <div className="container mx-auto py-8 px-4">
+            <Toaster />
             <div className="flex justify-between items-center mb-8">
                 <h1 className="text-3xl font-bold">Beheer</h1>
                 <Button variant="outline" onClick={handleLogout}>Uitloggen</Button>
