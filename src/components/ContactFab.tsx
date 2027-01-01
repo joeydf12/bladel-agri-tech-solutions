@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mail, MapPin, MessageCircle, Phone, X } from 'lucide-react';
 import { siteConfig, getPhoneHref } from '@/config/site';
 import { mailHref, routeHref, track, whatsappHref } from '@/lib/contact';
@@ -10,8 +10,35 @@ const ContactFab = () => {
   const [open, setOpen] = useState(false);
   const wa = whatsappHref('Hallo, ik heb een vraag.');
   const { phone } = siteConfig.contact;
+  // Tijdens het omlaag scrollen uit beeld, zodat de knop geen tekst bedekt
+  const [hidden, setHidden] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > last && y > 200);
+      if (y > last) setOpen(false);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
-    <div className="xl:hidden fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3">
+    <div ref={box} className={`xl:hidden fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 transition-transform focus-within:translate-y-0 ${hidden ? 'translate-y-24' : ''}`}>
       {open && (
         <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden min-w-[200px]" onClick={() => setOpen(false)}>
           {phone && <a href={getPhoneHref(phone)} onClick={() => track('bel_klik')} className={item}><Phone className="h-5 w-5" />Bellen</a>}

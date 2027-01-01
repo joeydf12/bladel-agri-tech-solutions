@@ -14,14 +14,14 @@ export const brands: Brand[] = [
     name: "McCormick",
     category: "Tractoren",
     featured: true,
-    description: "Officieel dealer van McCormick tractoren - betrouwbare machines voor elke agrarische toepassing",
+    description: "Officieel dealer van McCormick tractoren. Betrouwbare machines voor elke agrarische toepassing.",
     specialties: ["Tractoren", "Onderdelen", "Service", "Garantie"],
   },
   {
     name: "Zetor",
     category: "Tractoren",
     featured: true,
-    description: "Erkend dealer van Zetor tractoren - robuuste en betaalbare landbouwmachines",
+    description: "Erkend dealer van Zetor tractoren. Robuuste en betaalbare landbouwmachines.",
     specialties: ["Tractoren", "Onderdelen", "Reparaties", "Onderhoud"],
   },
   {

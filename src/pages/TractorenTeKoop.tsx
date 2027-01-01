@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import Layout from '@/components/Layout';
@@ -32,6 +32,12 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
   const category = params.get('soort') ?? 'all';
   const sort = params.get('volgorde') ?? 'newest';
   const page = Number(params.get('pagina')) || 1;
+
+  const top = useRef<HTMLDivElement>(null);
+  const goTo = (n: number) => {
+    set('pagina', String(n));
+    top.current?.scrollIntoView();
+  };
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -79,7 +85,7 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
         image={cars ? images.werkplaats : images.oogst}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <div ref={top} className="scroll-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         <div className="grid grid-cols-2 md:flex gap-3">
           <div className="relative col-span-2 md:flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
@@ -147,9 +153,9 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
 
         {pages > 1 && (
           <div className="flex justify-center items-center gap-2 mt-10">
-            <Button variant="outline" disabled={current === 1} onClick={() => set('pagina', String(current - 1))}>Vorige</Button>
+            <Button variant="outline" disabled={current === 1} onClick={() => goTo(current - 1)}>Vorige</Button>
             <span className="text-gray-600 px-3">Pagina {current} van {pages}</span>
-            <Button variant="outline" disabled={current === pages} onClick={() => set('pagina', String(current + 1))}>Volgende</Button>
+            <Button variant="outline" disabled={current === pages} onClick={() => goTo(current + 1)}>Volgende</Button>
           </div>
         )}
       </div>

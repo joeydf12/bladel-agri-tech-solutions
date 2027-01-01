@@ -11,9 +11,10 @@ interface ImageUploadFieldProps {
   value: string;
   folder: 'tractors' | 'products';
   onChange: (url: string) => void;
+  onBusy?: (busy: boolean) => void;
 }
 
-const ImageUploadField = ({ label, value, folder, onChange }: ImageUploadFieldProps) => {
+const ImageUploadField = ({ label, value, folder, onChange, onBusy }: ImageUploadFieldProps) => {
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -23,6 +24,7 @@ const ImageUploadField = ({ label, value, folder, onChange }: ImageUploadFieldPr
     if (!file) return;
 
     setUploading(true);
+    onBusy?.(true);
     try {
       const url = await uploadImage(file, folder);
       onChange(url);
@@ -35,6 +37,7 @@ const ImageUploadField = ({ label, value, folder, onChange }: ImageUploadFieldPr
       });
     } finally {
       setUploading(false);
+      onBusy?.(false);
       if (inputRef.current) inputRef.current.value = '';
     }
   };

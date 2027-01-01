@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -80,6 +80,11 @@ const emptyProduct = (): Product => ({
     is_featured: false,
 });
 
+const withHttps = (url: string | null) => {
+    const u = url?.trim();
+    return u ? (/^https?:\/\//i.test(u) ? u : `https://${u}`) : '';
+};
+
 const Admin = () => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [email, setEmail] = useState('');
@@ -90,6 +95,8 @@ const Admin = () => {
     const [saving, setSaving] = useState(false);
     const [search, setSearch] = useState('');
     const [uploading, setUploading] = useState(false);
+    // Zoals het formulier was bij openen, om niet per ongeluk wijzigingen weg te gooien
+    const opened = useRef('');
 
     // Tractoren
     const [tractors, setTractors] = useState<Tractor[]>([]);
@@ -128,12 +135,29 @@ const Admin = () => {
         fetchProducts();
     };
 
+    const openTractor = (t: Tractor) => {
+        opened.current = JSON.stringify(t);
+        setEditingTractor(t);
+        setIsTractorDialogOpen(true);
+    };
+    const openProduct = (p: Product) => {
+        opened.current = JSON.stringify(p);
+        setEditingProduct(p);
+        setIsProductDialogOpen(true);
+    };
+    const mayClose = (current: unknown) =>
+        JSON.stringify(current) === opened.current || window.confirm('Je wijzigingen zijn niet opgeslagen. Toch sluiten?');
+    const closeTractor = () => { if (mayClose(editingTractor)) setIsTractorDialogOpen(false); };
+    const closeProduct = () => { if (mayClose(editingProduct)) setIsProductDialogOpen(false); };
+
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
 
         if (error) {
-            toast({ title: 'Login mislukt', description: error.message, variant: 'destructive' });
+            toast({ title: 'Login mislukt', description: error.message === 'Invalid login credentials'
+                    ? 'E-mailadres of wachtwoord klopt niet.'
+                    : 'Controleer uw internet en probeer het opnieuw.', variant: 'destructive' });
         } else {
             await openPanel();
         }
@@ -204,7 +228,7 @@ const Admin = () => {
             location: editingTractor.location,
             description: editingTractor.description,
             image_url: editingTractor.image_url,
-            marktplaats_url: editingTractor.marktplaats_url,
+            marktplaats_url: withHttps(editingTractor.marktplaats_url),
             is_featured: editingTractor.is_featured,
             is_available: editingTractor.is_available,
             is_sold: editingTractor.is_sold,
@@ -221,7 +245,7 @@ const Admin = () => {
             if (editingTractor.id) {
                 const { data, error } = await supabase.from('tractors').update(payload).eq('id', editingTractor.id).select('id');
                 if (error || !data?.length) throw error ?? new Error('Niets gewijzigd');
-                setTractors(tractors.map((t) => (t.id === editingTractor.id ? editingTractor : t)));
+                setTractors(tractors.map((t) => (t.id === editingTractor.id ? { ...editingTractor, ...payload } : t)));
                 toast({ title: 'Bijgewerkt' });
             } else {
                 const { data, error } = await supabase.from('tractors').insert([payload]).select().single();
@@ -358,7 +382,7 @@ const Admin = () => {
                 {/* ---------- Tractoren tab ---------- */}
                 <TabsContent value="tractors">
                     <div className="flex justify-end mb-6">
-                        <Button onClick={() => { setEditingTractor(emptyTractor()); setIsTractorDialogOpen(true); }}>
+                        <Button onClick={() => openTractor(emptyTractor())}>
                             <Plus className="mr-2 h-4 w-4" /> Nieuwe machine of auto
                         </Button>
                     </div>
@@ -379,6 +403,9 @@ const Admin = () => {
                                 .filter((t) => `${t.title} ${t.brand} ${t.model} ${t.ref_number ?? ''}`.toLowerCase().includes(search.trim().toLowerCase()))
                                 .map((tractor) => (
                                 <Card key={tractor.id} className="relative">
+                                    {tractor.image_url && (
+                                        <img src={tractor.image_url} alt="" loading="lazy" className="w-full aspect-[16/9] object-cover rounded-t-lg" />
+                                    )}
                                     <CardHeader>
                                         <CardTitle>{tractor.title}{tractor.ref_number ? ` (ref. ${tractor.ref_number})` : ''}</CardTitle>
                                         <p className="text-sm font-semibold">
@@ -397,7 +424,7 @@ const Admin = () => {
                                                 <Button variant="outline" size="sm" onClick={() => toggleSold(tractor)}>
                                                     {tractor.is_sold ? 'Weer te koop' : 'Markeer verkocht'}
                                                 </Button>
-                                                <Button variant="outline" size="sm" onClick={() => { setEditingTractor(tractor); setIsTractorDialogOpen(true); }}>
+                                                <Button variant="outline" size="sm" onClick={() => openTractor(tractor)}>
                                                     <Edit className="h-4 w-4 mr-2" /> Bewerken
                                                 </Button>
                                                 <Button variant="destructive" size="sm" className="bg-red-700 hover:bg-red-800" onClick={() => handleDeleteTractor(tractor.id)}>
@@ -415,7 +442,7 @@ const Admin = () => {
                 {/* ---------- Producten tab ---------- */}
                 <TabsContent value="products">
                     <div className="flex justify-end mb-6">
-                        <Button onClick={() => { setEditingProduct(emptyProduct()); setIsProductDialogOpen(true); }}>
+                        <Button onClick={() => openProduct(emptyProduct())}>
                             <Plus className="mr-2 h-4 w-4" /> Nieuw Product
                         </Button>
                     </div>
@@ -445,7 +472,7 @@ const Admin = () => {
                                             </p>
                                             {product.is_featured && <p className="text-agri-red font-semibold text-sm">Uitgelicht</p>}
                                             <div className="flex space-x-2 mt-4">
-                                                <Button variant="outline" size="sm" onClick={() => { setEditingProduct(product); setIsProductDialogOpen(true); }}>
+                                                <Button variant="outline" size="sm" onClick={() => openProduct(product)}>
                                                     <Edit className="h-4 w-4 mr-2" /> Bewerken
                                                 </Button>
                                                 <Button variant="destructive" size="sm" className="bg-red-700 hover:bg-red-800" onClick={() => handleDeleteProduct(product.id)}>
@@ -462,7 +489,7 @@ const Admin = () => {
             </Tabs>
 
             {/* ---------- Tractor dialoog ---------- */}
-            <Dialog open={isTractorDialogOpen} onOpenChange={setIsTractorDialogOpen}>
+            <Dialog open={isTractorDialogOpen} onOpenChange={(open) => !open && closeTractor()}>
                 <DialogContent onInteractOutside={(e) => e.preventDefault()} className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{editingTractor?.id ? 'Bewerken' : 'Nieuwe machine of auto'}</DialogTitle>
@@ -487,11 +514,11 @@ const Admin = () => {
                             </div>
                             <div>
                                 <Label htmlFor="hours">{editingTractor?.category === 'Auto' ? 'Kilometerstand' : 'Uren'}</Label>
-                                <Input id="hours" type="number" value={editingTractor?.hours ?? ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, hours: parseInt(e.target.value) || 0 } : null)} required />
+                                <Input id="hours" type="number" inputMode="numeric" min="0" placeholder="0" value={editingTractor?.hours || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, hours: parseInt(e.target.value) || 0 } : null)} />
                             </div>
                             <div>
                                 <Label htmlFor="price">Prijs</Label>
-                                <Input id="price" type="number" value={editingTractor?.price ?? ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, price: parseFloat(e.target.value) || 0 } : null)} required />
+                                <Input id="price" type="number" inputMode="decimal" min="0" step="0.01" placeholder="Prijs op aanvraag" value={editingTractor?.price || ''} onChange={(e) => setEditingTractor((p) => p ? { ...p, price: parseFloat(e.target.value) || 0 } : null)} />
                             </div>
                             <div>
                                 <Label htmlFor="location">Locatie</Label>
@@ -562,7 +589,7 @@ const Admin = () => {
                             </label>
                         </div>
                         <div className="flex justify-end space-x-2">
-                            <Button type="button" variant="outline" onClick={() => setIsTractorDialogOpen(false)}>Annuleren</Button>
+                            <Button type="button" variant="outline" onClick={closeTractor}>Annuleren</Button>
                             <Button type="submit" disabled={saving || uploading}>{editingTractor?.id ? 'Opslaan' : 'Toevoegen'}</Button>
                         </div>
                     </form>
@@ -570,7 +597,7 @@ const Admin = () => {
             </Dialog>
 
             {/* ---------- Product dialoog ---------- */}
-            <Dialog open={isProductDialogOpen} onOpenChange={setIsProductDialogOpen}>
+            <Dialog open={isProductDialogOpen} onOpenChange={(open) => !open && closeProduct()}>
                 <DialogContent onInteractOutside={(e) => e.preventDefault()} className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{editingProduct?.id ? 'Product Bewerken' : 'Nieuw Product'}</DialogTitle>
@@ -590,6 +617,9 @@ const Admin = () => {
                                 <Input
                                     id="p_price"
                                     type="number"
+                                    inputMode="decimal"
+                                    min="0"
+                                    step="0.01"
                                     disabled={editingProduct?.price_on_request}
                                     value={editingProduct?.price ?? ''}
                                     onChange={(e) => setEditingProduct((p) => p ? { ...p, price: e.target.value ? parseFloat(e.target.value) : null } : null)}
@@ -611,6 +641,7 @@ const Admin = () => {
                             label="Afbeelding"
                             value={editingProduct?.image_url || ''}
                             folder="products"
+                            onBusy={setUploading}
                             onChange={(url) => setEditingProduct((p) => p ? { ...p, image_url: url } : null)}
                         />
 
@@ -629,8 +660,8 @@ const Admin = () => {
                             </label>
                         </div>
                         <div className="flex justify-end space-x-2">
-                            <Button type="button" variant="outline" onClick={() => setIsProductDialogOpen(false)}>Annuleren</Button>
-                            <Button type="submit" disabled={saving}>{editingProduct?.id ? 'Opslaan' : 'Toevoegen'}</Button>
+                            <Button type="button" variant="outline" onClick={closeProduct}>Annuleren</Button>
+                            <Button type="submit" disabled={saving || uploading}>{editingProduct?.id ? 'Opslaan' : 'Toevoegen'}</Button>
                         </div>
                     </form>
                 </DialogContent>

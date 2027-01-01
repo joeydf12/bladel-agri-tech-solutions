@@ -31,11 +31,21 @@ const MachineDetail = () => {
   if (!m) {
     return (
       <Layout>
-        <div className="py-24 px-4 text-center">
-          <p className="text-xl mb-4" role="status">
-            {isLoading ? 'Laden...' : error ? 'De machine kon niet worden geladen.' : 'Deze machine is niet meer beschikbaar.'}
-          </p>
-          <Link to="/tractoren-te-koop" className="text-agri-red underline">Bekijk het aanbod</Link>
+        {!isLoading && !error && (
+          <Helmet><title>Niet meer te koop | {siteConfig.name}</title><meta name="robots" content="noindex" /></Helmet>
+        )}
+        <div className="py-24 px-4 text-center" role="status">
+          {isLoading ? (
+            <p className="text-xl">Laden...</p>
+          ) : (
+            <>
+              <h1 className="text-3xl font-bold mb-3">{error ? 'De machine kon niet worden geladen' : 'Deze machine is niet meer te koop'}</h1>
+              <p className="text-lg text-gray-700 mb-6">
+                {error ? 'Controleer uw internet en laad de pagina opnieuw.' : 'Misschien staat er iets vergelijkbaars in ons aanbod.'}
+              </p>
+              <Link to="/tractoren-te-koop" className="text-agri-red font-semibold underline">Bekijk het aanbod</Link>
+            </>
+          )}
         </div>
       </Layout>
     );
