@@ -32,6 +32,7 @@ Tabblad **Webshop** → **Nieuw Product**. Er wordt niet online betaald; klanten
 
 Deze staan in `src/config/site.ts`. Zodra een nummer is ingevuld, verschijnen de bel- en WhatsApp-knoppen vanzelf.
 Daarna opnieuw bouwen (`npm run build`). Vercel doet dat automatisch na een push.
+Op Nederlandse feestdagen toont de site "Vandaag gesloten". Werken jullie dan wel, pas dan `isHoliday` aan in `src/lib/contact.ts`.
 De openingstijden staan ook in `src/lib/contact.ts` (Nu open) en `src/components/LocalBusinessSchema.tsx` (Google).
 
 ## Online zetten op myphp (PHP-hosting)
