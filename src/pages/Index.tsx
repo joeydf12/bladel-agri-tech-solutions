@@ -27,7 +27,7 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-16">
           <div className="grid lg:grid-cols-[3fr_2fr] gap-6 lg:items-end">
             <h1 className="text-4xl md:text-6xl font-bold leading-[1.05]">
-              Tractoren, machines en auto's. Gemaakt in Herpt.
+              Tractoren, machines en auto's in Herpt.
             </h1>
             <div>
               <p className="text-lg text-white/80 mb-5">VOF van Bladel repareert, onderhoudt en verkoopt sinds 1983.</p>
