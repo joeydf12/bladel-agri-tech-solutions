@@ -1,6 +1,9 @@
 # Voor Apache/PHP-hosting: alle adressen naar de React-app sturen
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Een verdwenen bestand van een oude versie is echt 'niet gevonden', geen pagina
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^assets/ - [R=404,L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.html [L]
@@ -8,12 +11,16 @@
 
 # Sneller laden: comprimeren en bestanden met een unieke naam lang bewaren
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml application/json text/xml application/xml
 </IfModule>
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # De startpagina altijd opnieuw controleren, zodat een nieuwe versie direct zichtbaar is
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
   <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
