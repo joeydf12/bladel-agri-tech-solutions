@@ -2,6 +2,8 @@ import Layout from '@/components/Layout';
 import Seo from '@/components/Seo';
 import PageHero from '@/components/PageHero';
 import ContactForm from '@/components/ContactForm';
+import Faq from '@/components/Faq';
+import { faq } from '@/data/faq';
 import ContactButtons from '@/components/ContactButtons';
 import OpenStatus from '@/components/OpenStatus';
 import { images } from '@/config/images';
@@ -20,7 +22,7 @@ const Contact = () => {
   return (
     <Layout>
       <Seo
-        title="Contact"
+        title="Contact en openingstijden, Herpt"
         description="Neem contact op met VOF van Bladel in Herpt voor reparatie, onderhoud, APK of vragen over tractoren en landbouwmachines."
         path="/contact"
       />
@@ -68,6 +70,7 @@ const Contact = () => {
           <ContactForm />
         </div>
       </div>
+      <Faq items={faq.contact} />
     </Layout>
   );
 };

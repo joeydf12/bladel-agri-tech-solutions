@@ -7,8 +7,8 @@ export const siteConfig = {
   url: "https://www.vofvanbladel.nl", // TODO: aanpassen naar het echte domein zodra bekend
 
   contact: {
-    // TODO: vul het echte telefoonnummer in, bv. "0416123456"
-    phone: "",
+    // Gevonden in openbare bedrijvengidsen; laat de eigenaren dit bevestigen
+    phone: "0416-662255",
     phoneDisplay: "Telefoonnummer volgt", // wat er getoond wordt zolang phone leeg is
     // TODO: vul het echte spoednummer in
     emergencyPhone: "",
@@ -21,7 +21,7 @@ export const siteConfig = {
 
   address: {
     street: "Bernsestraat 13",
-    postalCode: "5253 AB",
+    postalCode: "5255 PA", // volgens het handelsregister
     city: "Herpt",
     country: "Nederland",
   },
@@ -34,10 +34,9 @@ export const siteConfig = {
   },
 
   legal: {
-    // TODO: invullen zodra bekend
-    kvk: "",
+    kvk: "57262071",
     btw: "",
   },
 };
 
-export const getPhoneHref = (phone: string) => `tel:+31${phone.replace(/^0/, "")}`;
+export const getPhoneHref = (phone: string) => `tel:+31${phone.replace(/\D/g, "").replace(/^0/, "")}`;

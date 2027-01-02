@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { siteConfig } from '@/config/site';
 import { ChevronRight, Home } from 'lucide-react';
 
 interface BreadcrumbsProps {
@@ -6,7 +8,19 @@ interface BreadcrumbsProps {
 }
 
 const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ label: 'Home', href: '/' }, ...items].map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.label,
+      item: item.href ? `${siteConfig.url}${item.href}` : undefined,
+    })),
+  };
   return (
+    <>
+    <Helmet><script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\\u003c')}</script></Helmet>
     <nav aria-label="Broodkruimel" className="bg-black/10">
       <ol className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center flex-wrap gap-1 text-sm text-white/90">
         <li className="flex items-center gap-1">
@@ -31,6 +45,7 @@ const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
         ))}
       </ol>
     </nav>
+    </>
   );
 };
 

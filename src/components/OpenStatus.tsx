@@ -1,6 +1,8 @@
 import { isHolidayToday, isOpenNow } from '@/lib/contact';
 
 const OpenStatus = () => {
+  // Niet in de vooraf gebouwde HTML: anders staat daar de status van het moment van bouwen
+  if (typeof window === 'undefined') return null;
   const open = isOpenNow();
   return (
     <span className="inline-flex items-center gap-2 font-semibold">

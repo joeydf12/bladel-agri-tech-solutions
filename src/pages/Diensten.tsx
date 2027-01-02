@@ -28,7 +28,7 @@ const steps = [
 const Diensten = () => (
   <Layout>
     <Seo
-      title="Diensten"
+      title="Reparatie, onderhoud en APK in Herpt"
       description="Reparatie en onderhoud van tractoren, landbouwmachines, tuin- en parkmachines en APK-keuringen bij VOF van Bladel in Herpt."
       path="/diensten"
     />

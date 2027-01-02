@@ -13,7 +13,7 @@ const Merken = () => {
   return (
     <Layout>
       <Seo
-        title="Merken"
+        title="Tractormerken: McCormick, Zetor, Claas in Herpt"
         description="McCormick, Zetor, Claas, Amazone en meer: de merken waarmee VOF van Bladel in Herpt werkt."
         path="/merken"
       />

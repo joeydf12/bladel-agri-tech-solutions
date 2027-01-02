@@ -71,11 +71,12 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
   const filtered = search || brand !== 'all' || category !== 'all';
   const noun = cars ? (result.length === 1 ? 'auto' : "auto's") : result.length === 1 ? 'machine' : 'machines';
   const title = cars ? "Auto's te koop" : 'Machines te koop';
+  const seoTitle = cars ? "Occasions: auto's te koop in Herpt" : 'Tractoren en machines te koop in Herpt';
 
   return (
     <Layout>
       <Seo
-        title={title}
+        title={seoTitle}
         description={cars ? "Gebruikte auto's te koop bij VOF van Bladel in Herpt." : 'Tractoren, maaiers en werktuigen te koop bij VOF van Bladel in Herpt.'}
         path={cars ? '/garage/autos' : '/tractoren-te-koop'}
       />

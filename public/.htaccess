@@ -4,10 +4,30 @@
   # Een verdwenen bestand van een oude versie is echt 'niet gevonden', geen pagina
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^assets/ - [R=404,L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ index.html [L]
+  # Machinepagina's en sitemap met gegevens uit de database
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^machines/([0-9a-fA-F-]+)/?$ machine.php?id=$1 [L,QSA]
+  RewriteRule \.inc\.php$ - [R=404,L]
+  # Bestaande bestanden (en de startpagina) gewoon tonen
+  RewriteRule ^$ index.html [L]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+  # /diensten/ -> /diensten
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+?)/$ /$1 [R=301,L]
+  # Vooraf gebouwde pagina's: /diensten -> diensten.html
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+  # Adressen die de browser zelf opbouwt
+  RewriteRule ^(machines/[^/]+|admin)/?$ app.html [L]
+  # De rest bestaat niet
+  RewriteRule ^ - [R=404,L]
 </IfModule>
+# Zonder dit stuurt Apache /garage door naar de map /garage/
+DirectorySlash Off
+# En nooit de inhoud van een map tonen
+Options -Indexes
+ErrorDocument 404 /404.html
 
 # Sneller laden: comprimeren en bestanden met een unieke naam lang bewaren
 <IfModule mod_deflate.c>

@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => ({
     mode === 'development' &&
     componentTagger(),
   ].filter(Boolean),
+  // CommonJS-pakket meebundelen, anders werkt het vooraf bouwen niet
+  ssr: { noExternal: ["react-helmet-async"] },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

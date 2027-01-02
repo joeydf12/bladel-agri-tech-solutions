@@ -7,13 +7,15 @@ import ContactButtons from '@/components/ContactButtons';
 import ContactForm from '@/components/ContactForm';
 import { services, ServiceKey } from '@/data/services';
 import Photo from '@/components/Photo';
+import Faq from '@/components/Faq';
+import { faq } from '@/data/faq';
 
 const ServicePage = ({ service }: { service: ServiceKey }) => {
   const s = services[service];
   const image = service === 'auto' ? images.werkplaats : service === 'tuin' ? images.hooi : images.spuit;
   return (
     <Layout>
-      <Seo title={s.title} description={s.intro} path={s.path} />
+      <Seo title={s.seoTitle} description={s.intro} path={s.path} />
       <PageHero title={s.title} intro={s.intro} image={image}>
         <ContactButtons message={`Hallo, ik heb een vraag over: ${s.title.toLowerCase()}.`} />
       </PageHero>
@@ -33,6 +35,7 @@ const ServicePage = ({ service }: { service: ServiceKey }) => {
         </div>
         <ContactForm />
       </div>
+      <Faq items={faq[service]} />
     </Layout>
   );
 };
