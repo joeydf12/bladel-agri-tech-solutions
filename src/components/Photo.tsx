@@ -1,15 +1,22 @@
 /** Afbeelding die bij Unsplash-foto's zelf een passende breedte kiest, met terugval als laden mislukt. */
-const widths = [480, 800, 1200, 1600];
+const widths = [400, 560, 700, 800, 1200, 1600];
 
-type Props = React.ImgHTMLAttributes<HTMLImageElement> & { src?: string | null; eager?: boolean; hideOnError?: boolean };
+type Props = React.ImgHTMLAttributes<HTMLImageElement> & {
+  src?: string | null;
+  eager?: boolean;
+  /** De grootste foto bovenaan de pagina: als eerste ophalen */
+  priority?: boolean;
+  hideOnError?: boolean;
+};
 
-const Photo = ({ src, eager, hideOnError, sizes = '(min-width: 1024px) 50vw, 100vw', ...rest }: Props) => {
+const Photo = ({ src, eager, priority, hideOnError, sizes = '(min-width: 1024px) 50vw, 100vw', ...rest }: Props) => {
   const url = src || '/geen-foto.svg';
   const resize = (w: number) => {
     const u = new URL(url);
     const h = Number(u.searchParams.get('h'));
     const oldW = Number(u.searchParams.get('w'));
     u.searchParams.set('w', String(w));
+    u.searchParams.set('q', '60');
     if (h && oldW) u.searchParams.set('h', String(Math.round((h * w) / oldW)));
     return u.toString();
   };
@@ -17,10 +24,12 @@ const Photo = ({ src, eager, hideOnError, sizes = '(min-width: 1024px) 50vw, 100
   return (
     <img
       {...rest}
+      // kleine letters: React 18 kent fetchPriority nog niet
+      {...(priority ? { fetchpriority: 'high' } : {})}
       src={url}
       srcSet={unsplash ? widths.map((w) => `${resize(w)} ${w}w`).join(', ') : undefined}
       sizes={unsplash ? sizes : undefined}
-      loading={eager ? 'eager' : 'lazy'}
+      loading={eager || priority ? 'eager' : 'lazy'}
       decoding="async"
       onError={(e) => {
         const img = e.currentTarget;

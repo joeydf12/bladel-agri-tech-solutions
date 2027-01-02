@@ -12,7 +12,7 @@ interface Props {
 
 const PageHero = ({ title, crumb, intro, image = images.hooi, children }: Props) => (
   <section className="relative isolate bg-ink text-white">
-    <Photo src={image} alt="" eager hideOnError sizes="100vw" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+    <Photo src={image} alt="" priority hideOnError sizes="100vw" className="absolute inset-0 -z-10 h-full w-full object-cover" />
     <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/40" />
     <Breadcrumbs items={[{ label: crumb ?? title }]} />
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-20">

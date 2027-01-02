@@ -148,7 +148,7 @@ const TractorenTeKoop = ({ cars = false }: { cars?: boolean }) => {
           </p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {shown.map((m) => <MachineCard key={m.id} machine={m} />)}
+            {shown.map((m, i) => <MachineCard key={m.id} machine={m} priority={i === 0} />)}
           </div>
         )}
 

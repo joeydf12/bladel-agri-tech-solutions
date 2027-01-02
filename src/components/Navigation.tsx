@@ -58,9 +58,9 @@ const Navigation = () => {
           {/* Logo */}
           <Link to={home} className="flex items-center space-x-3">
             <img
-              src="/images/logo-klein.png"
-              width={144}
-              height={145}
+              src="/images/logo-klein.webp"
+              width={96}
+              height={97}
               alt="VOF van Bladel Logo"
               className="h-10 sm:h-12 w-auto"
             />

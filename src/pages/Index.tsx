@@ -43,9 +43,9 @@ const Index = () => {
             {[
               { title: 'Landbouw', text: 'Tractoren, landbouw-, tuin- en parkmachines', to: services.landbouw.path, img: images.oogst },
               { title: 'Autogarage', text: 'APK, onderhoud en reparatie', to: '/garage', img: images.werkplaats },
-            ].map((d) => (
+            ].map((d, i) => (
               <Link key={d.title} to={d.to} className="group relative block h-56 md:h-96 overflow-hidden rounded-t-2xl">
-                <Photo src={d.img} alt="" eager className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
+                <Photo src={d.img} alt="" eager priority={i === 0} sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 md:p-7 border-b-8 border-agri-red">
                   <h2 className="text-3xl md:text-4xl font-bold flex items-center gap-3">{d.title}<ArrowRight className="h-7 w-7" /></h2>
