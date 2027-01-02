@@ -1,6 +1,6 @@
 // Draait na `vite build`: schrijft per pagina een HTML-bestand met de echte tekst,
 // zodat zoekmachines en AI-assistenten (die geen JavaScript uitvoeren) alles kunnen lezen.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { render, siteConfig } from '../dist-ssr/entry-server.js';
 
@@ -15,6 +15,12 @@ const clean = shell
   .replace(/<title>[\s\S]*?<\/title>/, '')
   .replace(/\s*<meta\s+(name="(description|twitter:title|twitter:description)"|property="og:(title|description|type|url)")[\s\S]*?\/>/g, '');
 
+// De twee meest zichtbare lettertypes direct ophalen, dan verspringt de tekst niet
+const preload = readdirSync('dist/assets')
+  .filter((f) => /^(barlow-latin-400|barlow-semi-condensed-latin-700)-normal.*\.woff2$/.test(f))
+  .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`)
+  .join('');
+
 const write = (file, content) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content);
@@ -26,7 +32,7 @@ write('dist/app.html', shell);
 for (const url of [...pages, '/404']) {
   const { html, head } = await render(url);
   if (!html.includes('<h1')) throw new Error(`Geen kop op ${url}`);
-  const out = clean.replace('</head>', () => `${head}</head>`).replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
+  const out = clean.replace('</head>', () => `${preload}${head}</head>`).replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
   write(url === '/' ? 'dist/index.html' : `dist${url}.html`, out);
 }
 

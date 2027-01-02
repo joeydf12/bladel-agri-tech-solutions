@@ -19,7 +19,7 @@ const Index = () => {
   return (
     <Layout>
       <Seo
-        title="Tractoren, landbouwmachines & APK-keuringen"
+        title="Tractoren, reparatie en APK in Herpt"
         description="VOF van Bladel - Sinds 1983 specialist in reparatie en onderhoud van tractoren, landbouwmachines en tuinmachines. Erkend dealer, APK-keuringen, Herpt."
         path="/"
       />
